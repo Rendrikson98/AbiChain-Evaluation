@@ -1,0 +1,11 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 67fcc09..385da26 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -19,5 +19,5 @@ const txOptions = {
+ // Mantém o formato do recibo do web3 v1: números em vez de bigint, status booleano
+ // e rejeição quando a transação é revertida.
+-const toWeb3Receipt = (receipt: any) => {
++const toWeb3Receipt = (receipt: any): any => {
+   if (receipt.status !== 'success') {
+     throw new Error('Transaction has been reverted by the EVM');

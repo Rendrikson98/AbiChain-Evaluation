@@ -1,0 +1,29 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 09f6978..cd73385 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,3 +1,3 @@
+-import { parseEther, type Address, type Hex, type TransactionReceipt } from 'viem';
++import { getAddress, parseEther, type Address, type Hex, type TransactionReceipt } from 'viem';
+ import { privateKeyToAccount } from 'viem/accounts';
+ import { videoContract } from '../../../constants/contracts';
+@@ -9,5 +9,5 @@ const eth = selectNetwork('ganache');
+ const account = privateKeyToAccount(videoContract.privatekey as Hex);
+ const abi = videoContract.abi as any;
+-const txOptions = { gas: BigInt(6721975), gasPrice: BigInt('20000000000') };
++const txOptions = { chain: null, gas: BigInt(6721975), gasPrice: BigInt('20000000000') };
+ 
+ // web3 v1 devolvia uint256 como string; viem devolve bigint
+@@ -18,4 +18,5 @@ const toWeb3Receipt = (receipt: TransactionReceipt) => ({
+   ...plain(receipt),
+   status: receipt.status === 'success',
++  gasUsed: Number(receipt.gasUsed),
+ });
+ 
+@@ -47,5 +48,5 @@ const createVideo = async (
+     });
+     const receipt = await waitReceipt(hash);
+-    const deployContract = { ...toWeb3Receipt(receipt), _address: receipt.contractAddress };
++    const deployContract = { ...toWeb3Receipt(receipt), _address: getAddress(receipt.contractAddress!) };
+ 
+     setGasUsed(Number(gasUsed));

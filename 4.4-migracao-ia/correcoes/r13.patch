@@ -1,0 +1,49 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 93018b2..d5411bd 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -3,5 +3,5 @@ import { selectNetwork, setGasUsed } from '../../../status-monitor';
+ import handleAsyncError from '../errors/handlerasyncErrors';
+ import { privateKeyToAccount } from 'viem/accounts';
+-import type { Hex } from 'viem';
++import { getAddress, type Hex } from 'viem';
+ const db = require('../database/querys');
+ 
+@@ -12,4 +12,5 @@ const abi = videoContract.abi as any;
+ const gas = BigInt(6721975);
+ const gasPrice = BigInt('20000000000');
++const chain = null;
+ 
+ // Aguarda o recibo; web3 v1 rejeitava quando a transação revertia, viem não.
+@@ -47,9 +48,10 @@ const sendTx = async (
+     gas,
+     gasPrice,
++    chain,
+   });
+   const receipt = await waitReceipt(hash);
+   setGasUsed(Number(receipt.gasUsed)); //gás usado na requisição
+ 
+-  return toJson(receipt, 'number');
++  return { ...toJson(receipt, 'number'), status: true };
+ };
+ 
+@@ -64,4 +66,5 @@ const createVideo = async (
+ 
+     const hash = await walletClient.deployContract({
++      chain,
+       account,
+       abi,
+@@ -76,5 +79,5 @@ const createVideo = async (
+     setGasUsed(Number(gasUsed));
+ 
+-    const deployContract = { _address: receipt.contractAddress };
++    const deployContract = { _address: getAddress(receipt.contractAddress!) };
+     db.insertRow(idenfierContent, deployContract._address);
+ 
+@@ -116,5 +119,5 @@ const balanceOf = async (contractAddress: string) => {
+     console.log(data);
+ 
+-    return data.toString();
++    return (data as bigint).toString();
+   });
+ };

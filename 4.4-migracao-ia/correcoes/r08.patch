@@ -1,0 +1,11 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 77ba584..438de5b 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -44,5 +44,5 @@ const send = async (
+     args,
+   });
+-  return plain(await waitReceipt(hash));
++  return { ...plain(await waitReceipt(hash)), status: true };
+ };
+ 

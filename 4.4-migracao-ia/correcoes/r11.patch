@@ -1,0 +1,25 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 7056103..7546340 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -2,5 +2,5 @@ import { videoContract } from '../../../constants/contracts';
+ import { selectNetwork, setGasUsed } from '../../../status-monitor';
+ import handleAsyncError from '../errors/handlerasyncErrors';
+-import type { Address, Hex } from 'viem';
++import { getAddress, type Address, type Hex } from 'viem';
+ import { privateKeyToAccount } from 'viem/accounts';
+ const db = require('../database/querys');
+@@ -39,5 +39,5 @@ const sendTx = async (
+   setGasUsed(Number(response.gasUsed)); //gás usado na requisição
+ 
+-  return response;
++  return { ...response, status: true, gasUsed: Number(response.gasUsed) };
+ };
+ 
+@@ -65,5 +65,5 @@ const createVideo = async (
+ 
+     const contractAddress = receipt.contractAddress as string;
+-    db.insertRow(idenfierContent, contractAddress);
++    db.insertRow(idenfierContent, getAddress(contractAddress));
+ 
+     // _address mantido para quem lê o retorno como antes

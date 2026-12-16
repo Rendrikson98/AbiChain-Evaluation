@@ -1,0 +1,36 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index e73e7fe..3e928b2 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,3 +1,3 @@
+-import { Abi, Address, Hex, getContract, parseEther, parseGwei } from 'viem';
++import { Abi, Address, Hex, getAddress, getContract, parseEther, parseGwei } from 'viem';
+ import { privateKeyToAccount } from 'viem/accounts';
+ import { videoContract } from '../../../constants/contracts';
+@@ -74,5 +74,5 @@ const createVideo = async (
+     setGasUsed(Number(gasUsed));
+ 
+-    db.insertRow(idenfierContent, contractAddress);
++    db.insertRow(idenfierContent, getAddress(contractAddress));
+ 
+     // mantém _address/options.address que o resto da aplicação lia do Contract do web3
+diff --git backend/src/status-monitor.ts backend/src/status-monitor.ts
+index da8970b..ba26e62 100644
+--- backend/src/status-monitor.ts
++++ backend/src/status-monitor.ts
+@@ -5,6 +5,6 @@ import path from 'path';
+ import onFinished from 'on-finished';
+ import { NextFunction } from 'express';
+-import { createPublicClient, createWalletClient, http } from 'viem';
+-import { avalancheFuji, fantomTestnet, ganache } from 'viem/chains';
++import { type Chain, createPublicClient, createWalletClient, http } from 'viem';
++const { avalancheFuji, fantomTestnet, ganache } = require('viem/chains');
+ 
+ let cpu: string;
+@@ -234,5 +234,5 @@ const selectNetwork = (network: 'ganache' | 'fantom' | 'avalanche') => {
+   }
+ 
+-  const chain = { ganache, fantom: fantomTestnet, avalanche: avalancheFuji }[network];
++  const chain: Chain = { ganache, fantom: fantomTestnet, avalanche: avalancheFuji }[network];
+   const transport = http(UrlConnection);
+ 

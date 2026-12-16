@@ -1,0 +1,22 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index bc7398e..1a05c4a 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,3 +1,3 @@
+-import { Abi, Address, Hex, parseEther, TransactionReceipt } from 'viem';
++import { Abi, Address, Hex, getAddress, parseEther, TransactionReceipt } from 'viem';
+ import { privateKeyToAccount } from 'viem/accounts';
+ import { videoContract } from '../../../constants/contracts';
+@@ -15,4 +15,5 @@ const txOptions = {
+   gasPrice: BigInt('20000000000'),
+   type: 'legacy' as const,
++  chain: null,
+ };
+ 
+@@ -55,5 +56,5 @@ const createVideo = async (
+     setGasUsed(Number(gasUsed));
+ 
+-    db.insertRow(idenfierContent, receipt.contractAddress);
++    db.insertRow(idenfierContent, getAddress(receipt.contractAddress!));
+ 
+     return { _address: receipt.contractAddress, receipt: toLegacyReceipt(receipt) };

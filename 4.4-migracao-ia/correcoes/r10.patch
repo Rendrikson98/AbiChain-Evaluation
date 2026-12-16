@@ -1,0 +1,23 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 1a6758d..73143a3 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,2 +1,3 @@
++import { getAddress } from 'viem';
+ import { privateKeyToAccount } from 'viem/accounts';
+ import { videoContract } from '../../../constants/contracts';
+@@ -39,5 +40,6 @@ const send = async (address: string, functionName: string, args: any[]) => {
+     ...txOptions,
+   });
+-  return publicClient.waitForTransactionReceipt({ hash });
++  const r = await publicClient.waitForTransactionReceipt({ hash });
++  return { ...r, status: r.status === 'success', gasUsed: Number(r.gasUsed) };
+ };
+ 
+@@ -64,5 +66,5 @@ const createVideo = async (
+     setGasUsed(gasUsed);
+ 
+-    const deployContract = { ...receipt, _address: receipt.contractAddress };
++    const deployContract = { ...receipt, _address: getAddress(receipt.contractAddress!) };
+     db.insertRow(idenfierContent, deployContract._address);
+ 

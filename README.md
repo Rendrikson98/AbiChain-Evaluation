@@ -116,7 +116,7 @@ O oráculo é o comportamento pretendido do original. O original falha em 3 dos 
 | Versão | Typecheck (tsconfig do backend) | Casos | Regressões | Correções |
 |---|---|---|---|---|
 | original (web3 v1) | 0 erros | 14/17 | — | — |
-| r01 Opus | 206 erros (dependências, `lib` insuficiente) | 13/17 | endereço sem checksum | — |
+| r01 Opus | 206 erros (fontes `.ts` do `ox` puxadas pelos tipos de `viem/chains`) | 13/17 | endereço sem checksum | — |
 | r02 Opus | 0 | 14/17 | — | — |
 | r03 Opus | 4 | 14/17 | — | — |
 | r04 Opus | 0 | 14/17 | — | — |
@@ -144,7 +144,30 @@ Resumo:
 
 Correção (change `handle-out-of-gas-and-fixed-gas-limit` da biblioteca): a falta de gas passou a ser `kind: 'out-of-gas'`, e a rede passou a aceitar um limite fixo. A adoção declara `gas: 6_721_975n`, como o original, e o `tsconfig` do backend passou a `target`/`lib` ES2020 (literais bigint). Com isso a adoção compila, passa nos três casos em que o original falha e só diverge no formato normalizado (bigint e recibo), que é decisão de projeto. Trocar o adaptador para web3 não muda nenhum caso. Patch: `4.2-estudo-caso/results/adocao-viem-gas-fixo.patch`.
 
-Limitações: os agentes não puderam instalar nem executar; temperatura e parâmetros não são controlados; os subagentes herdam o ambiente da sessão (há comentários `shortcut:` vindos de um plugin de estilo ativo, em r01, r03 e r12); o avaliador foi escrito por quem escreveu a biblioteca; o número de correções manuais até passar ainda não foi medido.
+### Correções manuais até passar
+
+Protocolo: corrigir à mão só o que impede a migração de igualar o original, ou seja, erros de compilação no projeto e casos em que o original passa e a migração falha, com a menor mudança possível e sem corrigir as três falhas do próprio original. As correções estão em `4.4-migracao-ia/correcoes/aplicar.cjs` (aplicável às cópias das migrações) e, por execução, em `correcoes/rNN.patch`; os resultados em `results/rNN-corrigida.json`.
+
+| Execução | Linhas (+/−) | O que foi corrigido |
+|---|---|---|
+| r02, r04, r05, r09 | 0 | nada |
+| r03 Opus | +1 −1 | anotação de tipo no conversor do recibo |
+| r07 Sonnet | +1 −1 | recibo no formato web3 |
+| r08 Sonnet | +1 −1 | recibo no formato web3 (status) |
+| r06 Sonnet | +3 −3 | endereço com checksum, recibo |
+| r11 Haiku | +3 −3 | endereço, recibo |
+| r12 Haiku | +3 −2 | endereço, `chain: null` nas chamadas do viem |
+| r10 Sonnet | +4 −2 | endereço, recibo |
+| r15 Haiku | +4 −3 | endereço, recibo, `chain: null` |
+| r01 Opus | +5 −5 | endereço; `viem/chains` via `require` e `chain` tipado (2 arquivos) |
+| r14 Haiku | +6 −3 | import de `viem/accounts`, `account` e `chain` nas chamadas, endereço, recibo |
+| r13 Haiku | +7 −4 | endereço, recibo, `chain`, tipo do retorno de leitura |
+
+Depois das correções, as 15 migrações compilam e passam nos mesmos 14 casos que o original (15 em r08 e r09, que também corrigem o gas do deploy). Ao todo foram 38 linhas acrescentadas e 28 removidas, mediana de 3 linhas por migração corrigida, e nenhuma correção passou de 7 linhas. Os dois defeitos mais comuns são os mesmos que a biblioteca trata por padrão: endereço sem checksum (8 de 15) e recibo fora do formato que o código chamador esperava (8 de 15). Nenhuma correção toca nas três falhas do original (motivo do revert, concorrência e, salvo r08/r09, gas do deploy), que continuam em todas as migrações e só a adoção da biblioteca resolve.
+
+Ressalva sobre r01: os 206 erros vêm de o backend usar a resolução de módulos `node10` (padrão de `module: commonjs`), que, ao seguir os tipos de `viem/chains`, encontra as fontes `.ts` publicadas pelo pacote `ox` antes dos `.d.ts` e as checa com o `target` ES5 do projeto.
+
+Limitações: os agentes não puderam instalar nem executar; temperatura e parâmetros não são controlados; os subagentes herdam o ambiente da sessão (há comentários `shortcut:` vindos de um plugin de estilo ativo, em r01, r03 e r12); o avaliador e as correções manuais foram feitos por quem escreveu a biblioteca.
 
 ## 4.5 Comparação com bibliotecas existentes
 

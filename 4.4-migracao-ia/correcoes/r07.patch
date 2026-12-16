@@ -1,0 +1,11 @@
+diff --git backend/src/middleware/StreamingChain/Controller/ethController.ts backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 3275ad7..a0f84f2 100644
+--- backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -36,5 +36,5 @@ const sendMethod = async (
+   setGasUsed(Number(receipt.gasUsed)); //gás usado na requisição
+ 
+-  return receipt;
++  return { ...receipt, status: true, gasUsed: Number(receipt.gasUsed) };
+ };
+ 
