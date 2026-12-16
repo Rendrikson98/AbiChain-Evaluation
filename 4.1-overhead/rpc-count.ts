@@ -9,9 +9,11 @@ import { startRpcCounter } from '../lib/rpc-counter.ts';
 import { abi, bytecode, makeVariants, OPS } from './variants.ts';
 
 const REPS = Number(process.env.REPS ?? 10);
+// NO_FILL=1: o proxy recusa eth_fillTransaction, como muitos nós públicos.
+const NO_FILL = process.env.NO_FILL === '1';
 
 const anvil = await startAnvil();
-const proxy = await startRpcCounter(anvil.rpc);
+const proxy = await startRpcCounter(anvil.rpc, { reject: NO_FILL ? ['eth_fillTransaction'] : [] });
 try {
   const setup = createChain({ networks: { local: { adapter: viemAdapter({ rpc: anvil.rpc, privateKey: ANVIL_KEYS[0] }) } } });
   const { address } = await setup.deploy({ abi, bytecode, args: [0n] }, 'local');
@@ -42,7 +44,7 @@ try {
   const dir = new URL('./results/', import.meta.url);
   mkdirSync(dir, { recursive: true });
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
-  writeFileSync(new URL(`rpc-${stamp}.csv`, dir), rows.join('\n') + '\n');
+  writeFileSync(new URL(`rpc-${stamp}-${NO_FILL ? 'sem-fill' : 'anvil'}.csv`, dir), rows.join('\n') + '\n');
 
   console.table(totals);
   for (const v of variants) {
