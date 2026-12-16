@@ -1,0 +1,41 @@
+{
+  "date": "2026-12-16T12:39:39.415Z",
+  "tabela": [
+    {
+      "versao": "web3",
+      "linhas": 25,
+      "conceitos": 11,
+      "lista": "1 2 4 5 6 9 10 11 12 13 14"
+    },
+    {
+      "versao": "ethers",
+      "linhas": 24,
+      "conceitos": 10,
+      "lista": "1 2 4 5 9 10 11 12 13 14"
+    },
+    {
+      "versao": "viem",
+      "linhas": 33,
+      "conceitos": 11,
+      "lista": "1 2 3 4 5 9 10 11 12 13 14"
+    },
+    {
+      "versao": "abichain",
+      "linhas": 23,
+      "conceitos": 9,
+      "lista": "1 2 4 5 10 11 12 13 14"
+    }
+  ],
+  "saida": {
+    "leituraA": "5",
+    "transacao": {
+      "sucesso": true,
+      "gasUsed": "26439"
+    },
+    "revert": "valor maior que o contador",
+    "leituraParalela": {
+      "a": "6",
+      "b": "5"
+    }
+  }
+}

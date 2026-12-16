@@ -1,0 +1,102 @@
+{
+  "label": "antes",
+  "date": "2026-12-16T12:36:25.341Z",
+  "steps": [
+    {
+      "step": "createVideo",
+      "ok": true,
+      "value": {
+        "identifier": "video-1",
+        "contractAddress": "0xD9664B029710455EE9d31Df9F25d9eE38B9c32F4"
+      }
+    },
+    {
+      "step": "getInfoVideo inicial",
+      "ok": true,
+      "value": {
+        "totalViews": "0",
+        "retentionRate": "0",
+        "totalViewingTime": "0"
+      }
+    },
+    {
+      "step": "updateInfo 30",
+      "ok": true,
+      "value": {
+        "status": "true",
+        "gasUsed": "113388"
+      }
+    },
+    {
+      "step": "updateInfo 50",
+      "ok": true,
+      "value": {
+        "status": "true",
+        "gasUsed": "44988"
+      }
+    },
+    {
+      "step": "getInfoVideo após 2 visualizações",
+      "ok": true,
+      "value": {
+        "totalViews": "2",
+        "retentionRate": "40",
+        "totalViewingTime": "80"
+      }
+    },
+    {
+      "step": "addTransfer 10%",
+      "ok": true,
+      "value": {
+        "status": "true",
+        "gasUsed": "91242"
+      }
+    },
+    {
+      "step": "viewAccountsTransfer",
+      "ok": true,
+      "value": [
+        {
+          "accountAddress": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "percent": "10"
+        }
+      ]
+    },
+    {
+      "step": "addTransfer 200% (revert)",
+      "ok": false,
+      "error": "Cannot read properties of undefined (reading 'reason')"
+    },
+    {
+      "step": "removeTransfer",
+      "ok": true,
+      "value": {
+        "status": "true",
+        "gasUsed": "32769"
+      }
+    },
+    {
+      "step": "viewAccountsTransfer após remoção",
+      "ok": true,
+      "value": []
+    },
+    {
+      "step": "balanceOf",
+      "ok": true,
+      "value": "10000000000000000000"
+    }
+  ],
+  "gasUsedReported": [
+    "53000",
+    "113388",
+    "44988",
+    "91242",
+    "32769"
+  ],
+  "rows": [
+    {
+      "identifier": "video-1",
+      "contractAddress": "0xD9664B029710455EE9d31Df9F25d9eE38B9c32F4"
+    }
+  ]
+}

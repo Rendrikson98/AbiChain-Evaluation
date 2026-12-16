@@ -47,9 +47,9 @@ export async function rpcCall(rpc: string, method: string, params: unknown[] = [
   return body.result;
 }
 
-/** Sobe um Anvil em porta livre e espera o RPC responder. `args` repassa flags extras (ex.: --hardfork). */
-export async function startAnvil(args: string[] = []): Promise<Anvil> {
-  const port = await freePort();
+/** Sobe um Anvil (em porta livre, ou em `port`) e espera o RPC responder. `args` repassa flags extras (ex.: --hardfork). */
+export async function startAnvil(args: string[] = [], port?: number): Promise<Anvil> {
+  port ??= await freePort();
   const rpc = `http://127.0.0.1:${port}`;
   const proc: ChildProcess = spawn(anvilBin(), ['--port', String(port), '--silent', ...args], { stdio: 'ignore' });
   let exited = false;

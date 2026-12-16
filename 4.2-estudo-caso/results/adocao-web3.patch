@@ -1,0 +1,248 @@
+diff --git a/backend/package.json b/backend/package.json
+index 1d37a5d..fdf26e2 100644
+--- a/backend/package.json
++++ b/backend/package.json
+@@ -11,6 +11,8 @@
+   "author": "",
+   "license": "ISC",
+   "dependencies": {
++    "@abichain/adapter-web3": "file:../../biblioteca-geração-contratos/packages/adapter-web3",
++    "@abichain/core": "file:../../biblioteca-geração-contratos/packages/core",
+     "@types/cors": "^2.8.12",
+     "@types/express": "^4.17.14",
+     "bcrypt": "^5.0.1",
+diff --git a/backend/src/middleware/StreamingChain/Controller/ethController.ts b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+index 3a46b85..8f33dd0 100644
+--- a/backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,62 +1,49 @@
++import type { Hex } from '@abichain/core';
+ import { videoContract } from '../../../constants/contracts';
+-import { selectNetwork, setGasUsed } from '../../../status-monitor';
++import { chain } from '../../../servers/chain';
++import { setGasUsed } from '../../../status-monitor';
+ import handleAsyncError from '../errors/handlerasyncErrors';
+ const db = require('../database/querys');
+ 
+-const eth = selectNetwork('ganache');
++const network = 'ganache';
++const video = (contractAddress: string): any =>
++  chain.contract(videoContract.abi, { [network]: contractAddress as Hex }).on(network);
+ 
+ const createVideo = async (
+   contentCreatorAddress: string,
+   cpmValue: number,
+   idenfierContent: string | number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any);
+-
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-    const gasUsed = await eth.estimateGas({ data: contract.bytecode }); // gás estimado no deploy do contrato
+-
+-    const deployContract = await contract
+-      .deploy({
+-        data: videoContract.bytecode,
+-        arguments: [contentCreatorAddress, cpmValue],
+-      })
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-        value: 10 * 1e18,
+-      });
+-
+-    setGasUsed(gasUsed);
+-
+-    db.insertRow(idenfierContent, deployContract._address);
+-
+-    return deployContract;
++    const deployed = await chain.deploy(
++      {
++        abi: videoContract.abi,
++        bytecode: videoContract.bytecode as Hex,
++        args: [contentCreatorAddress, cpmValue],
++        value: 10n * 10n ** 18n,
++      },
++      network
++    );
++    setGasUsed(Number(deployed.receipt.gasUsed));
++
++    db.insertRow(idenfierContent, deployed.address);
++
++    return deployed;
+   });
+ };
+ 
+ const updateInfo = async (contractAddress: string, assistedTime: number) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods.updateInfoVideo(assistedTime).send({
+-      from: videoContract.addressPlatform,
+-      gas: 6721975,
+-      gasPrice: '20000000000',
+-    });
+-    setGasUsed(response.gasUsed); //gás usado na requisição
++    const response = await video(contractAddress).updateInfoVideo(assistedTime);
++    setGasUsed(Number(response.gasUsed)); //gás usado na requisição
+ 
+     return response;
+   });
+ };
+ 
+ const getInfoVideo = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.getInfoVideo().call();
++    const data = await video(contractAddress).getInfoVideo();
+     const response = {
+       totalViews: data.totalViews,
+       retentionRate: data.retentionRate,
+@@ -68,10 +55,8 @@ const getInfoVideo = async (contractAddress: string) => {
+ };
+ 
+ const balanceOf = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.balanceOf().call();
++    const data = await video(contractAddress).balanceOf();
+     console.log(await db.selectAllContracts());
+     console.log(data);
+ 
+@@ -84,19 +69,9 @@ const addTransfer = async (
+   accountAddress: string,
+   percent: number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .addTransfer(accountAddress, percent)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
++    const response = await video(contractAddress).addTransfer(accountAddress, percent);
++    setGasUsed(Number(response.gasUsed));
+ 
+     return response;
+   });
+@@ -106,27 +81,17 @@ const removeTransfer = async (
+   contractAddress: string,
+   accountAddres: string
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .removeTransferByAddress(accountAddres)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
++    const response = await video(contractAddress).removeTransferByAddress(accountAddres);
++    setGasUsed(Number(response.gasUsed));
+ 
+     return response;
+   });
+ };
+ 
+ const viewAccountsTransfer = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.viewAccountsTransfer().call();
++    const data = await video(contractAddress).viewAccountsTransfer();
+     console.log(data);
+     return data;
+   });
+diff --git a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+index 2c20c99..0cc68d4 100644
+--- a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
++++ b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+@@ -1,3 +1,5 @@
++import { ChainError } from '@abichain/core';
++
+ const handleAsyncError = async <T = any>(
+   func: (...params: any[]) => Promise<T>,
+   ...params: any[]
+@@ -5,9 +7,9 @@ const handleAsyncError = async <T = any>(
+   try {
+     return await func(...params);
+   } catch (error: any) {
+-    if (error['data'].reason) {
++    if (error instanceof ChainError && error.reason) {
+       console.log(
+-        `Ocorreu um erro na execução da função porque ${error.data.reason}`
++        `Ocorreu um erro na execução da função porque ${error.reason}`
+       );
+     } else {
+       console.log(error);
+diff --git a/backend/src/servers/chain.ts b/backend/src/servers/chain.ts
+new file mode 100644
+index 0000000..a9b7445
+--- /dev/null
++++ b/backend/src/servers/chain.ts
+@@ -0,0 +1,15 @@
++import { createChain, type Hex } from '@abichain/core';
++import { web3Adapter } from '@abichain/adapter-web3';
++import { videoContract } from '../constants/contracts';
++
++const privateKey = videoContract.privatekey as Hex;
++const gas = { gasPrice: 20_000_000_000n };
++
++// Redes da plataforma. O adaptador é o único ponto que depende da biblioteca de conexão.
++export const chain = createChain({
++  networks: {
++    ganache: { adapter: web3Adapter({ rpc: 'http://127.0.0.1:7545', privateKey }), gas },
++    fantom: { adapter: web3Adapter({ rpc: 'https://rpc.testnet.fantom.network/', privateKey }), gas },
++    avalanche: { adapter: web3Adapter({ rpc: 'https://api.avax-test.network/ext/bc/C/rpc', privateKey }), gas },
++  },
++});
+diff --git a/backend/src/status-monitor.ts b/backend/src/status-monitor.ts
+index c29cf1b..9fc635b 100644
+--- a/backend/src/status-monitor.ts
++++ b/backend/src/status-monitor.ts
+@@ -4,7 +4,6 @@ import fs from 'fs';
+ import path from 'path';
+ import onFinished from 'on-finished';
+ import { NextFunction } from 'express';
+-import Web3 from 'web3';
+ 
+ let cpu: string;
+ let totalCpu: number = 0;
+@@ -219,23 +218,4 @@ const interval = (time: number, io: any) => {
+   }, time);
+ };
+ 
+-const networkEndpoint = {
+-  ganache: 'http://127.0.0.1:7545',
+-  fantom: 'https://rpc.testnet.fantom.network/',
+-  avalanche: 'https://api.avax-test.network/ext/bc/C/rpc',
+-};
+-
+-const selectNetwork = (network: 'ganache' | 'fantom' | 'avalanche'): any => {
+-  const UrlConnection = networkEndpoint[network] ?? null;
+-
+-  if (UrlConnection === null) {
+-    throw new Error('Invalid Network');
+-  }
+-
+-  const provider = new Web3.providers.HttpProvider(UrlConnection);
+-  const { eth } = new Web3(provider);
+-
+-  return eth;
+-};
+-
+-export { interval, logger, selectNetwork, setGasUsed };
++export { interval, logger, setGasUsed };

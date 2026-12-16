@@ -66,3 +66,55 @@ Diferença biblioteca − direto na transação (mediana de 5 rodadas, faixa ent
 | web3 | −1,26 ms (−1,58 a −1,07) | −2,17 ms (−2,75 a −1,96) |
 
 Na leitura, a diferença é de +0,02 ms no viem e +0,14 ms no web3. As fases do core (`validate`, `nonce`, `normalize`) somam menos de 0,1 ms em qualquer operação; o resto da diferença vem do número de chamadas ao nó.
+
+## 4.2 Estudo de caso: StreamingChain-Backend
+
+```powershell
+node 4.2-estudo-caso/run.ts <rótulo>
+```
+
+O harness carrega o `ethController.ts` real do backend (CommonJS, via `tsx`), troca o banco SQLite e o monitor de status por stubs, sobe um Anvil na porta 7545 (a do Ganache no projeto) e executa as 7 funções da camada de integração num roteiro fixo: deploy de um vídeo, leituras, duas atualizações, inclusão e remoção de repasse, um repasse inválido que reverte e consulta de saldo. A saída vai para `4.2-estudo-caso/results/<rótulo>.json`.
+
+A adoção foi feita no branch local `adocao-abichain` do repositório StreamingChain, sem commit nem push. Os patches estão em `results/adocao-web3.patch` (adoção) e `results/troca-viem.patch` (troca de adaptador).
+
+### Resultado (2026-12-16)
+
+| Rodada | Valores de negócio | Gas do deploy registrado | Revert |
+|---|---|---|---|
+| `antes` (web3 direto) | referência | 53 000 (estimativa de uma transação vazia: `contract.bytecode` é `undefined`) | tratador lança `TypeError` ao ler `reason`; motivo perdido |
+| `depois-web3` | iguais | 1 429 380 (gas real do recibo) | motivo registrado: "A porcentagem nao pode ser maior que 100" |
+| `depois-viem` | iguais a `depois-web3` | 1 429 380 | igual |
+
+A única diferença nos valores é o status do recibo, de `"true"` (web3) para `"success"` (formato normalizado). Os dois bugs do original foram corrigidos pela adoção sem esforço dirigido a eles.
+
+| Métrica | Valor |
+|---|---|
+| Arquivos alterados na adoção | 5 (4 alterados + `servers/chain.ts` novo), +51/−87 |
+| Linhas de código da integração (`cloc`) | 325 → 297 |
+| `ethController.ts` | 118 → 92 |
+| `status-monitor.ts` (saída de `selectNetwork`) | 189 → 174 |
+| `handlerasyncErrors.ts` | 18 → 19 |
+| Troca web3 → viem | 2 arquivos, 6 linhas (`chain.ts`: import e 3 adaptadores; `package.json`: 2 dependências); controller intacto |
+
+O `status-monitor.ts` inclui código de monitoramento que não muda; a conta usa os mesmos 4 arquivos antes e depois mais o `chain.ts`.
+
+A adoção expôs uma limitação da biblioteca: os pacotes só declaravam `import` em `exports`, e o backend CommonJS não conseguia carregá-los. Corrigido na change `support-commonjs-consumers` da biblioteca (condição `default`, Node ≥ 22.12).
+
+## 4.5 Comparação com bibliotecas existentes
+
+```powershell
+node 4.5-comparacao/run.ts
+```
+
+O mesmo roteiro (deploy em duas redes, leitura, transação com recibo, revert com motivo, leitura paralela nas duas redes e saída em JSON) escrito com web3 v1, ethers v6, viem e a biblioteca, em `4.5-comparacao/versoes/`. A lista de conceitos e as regras estão em [`4.5-comparacao/conceitos.md`](4.5-comparacao/conceitos.md), fixadas antes de escrever as versões. O script roda as quatro versões em Anvils novos, confere que devolvem o mesmo JSON e conta linhas de código (`cloc`) e conceitos (marcas `// [n]`). Saída: `4.5-comparacao/results/resultado.json`.
+
+### Resultado (2026-12-16)
+
+| Versão | Linhas de código | Conceitos | Quais |
+|---|---|---|---|
+| web3 v1 | 25 | 11 | 1 2 4 5 6 9 10 11 12 13 14 |
+| ethers v6 | 24 | 10 | 1 2 4 5 9 10 11 12 13 14 |
+| viem | 33 | 11 | 1 2 3 4 5 9 10 11 12 13 14 |
+| biblioteca | 23 | 9 | 1 2 4 5 10 11 12 13 14 |
+
+Neste roteiro a diferença é pequena: a biblioteca tira a espera do recibo (9) e o limite de gas (6) do código, mas ethers já esconde o gas e fica a uma linha. As versões foram escritas pela mesma pessoa que escreveu a biblioteca, o que é um viés a declarar no artigo. A extração do motivo do revert é o ponto mais frágil nas versões diretas: web3 depende do texto da mensagem do nó (`execution reverted: …`) e viem exige percorrer a cadeia de erros.

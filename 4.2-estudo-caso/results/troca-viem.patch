@@ -1,0 +1,41 @@
+--- C:/Users/RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/chain-web3.ts	2026-12-16 09:45:07.475566500 -0300
++++ src/servers/chain.ts	2026-12-16 09:45:13.967126200 -0300
+@@ -1,5 +1,5 @@
+ import { createChain, type Hex } from '@abichain/core';
+-import { web3Adapter } from '@abichain/adapter-web3';
++import { viemAdapter } from '@abichain/adapter-viem';
+ import { videoContract } from '../constants/contracts';
+ 
+ const privateKey = videoContract.privatekey as Hex;
+@@ -8,8 +8,8 @@
+ // Redes da plataforma. O adaptador é o único ponto que depende da biblioteca de conexão.
+ export const chain = createChain({
+   networks: {
+-    ganache: { adapter: web3Adapter({ rpc: 'http://127.0.0.1:7545', privateKey }), gas },
+-    fantom: { adapter: web3Adapter({ rpc: 'https://rpc.testnet.fantom.network/', privateKey }), gas },
+-    avalanche: { adapter: web3Adapter({ rpc: 'https://api.avax-test.network/ext/bc/C/rpc', privateKey }), gas },
++    ganache: { adapter: viemAdapter({ rpc: 'http://127.0.0.1:7545', privateKey }), gas },
++    fantom: { adapter: viemAdapter({ rpc: 'https://rpc.testnet.fantom.network/', privateKey }), gas },
++    avalanche: { adapter: viemAdapter({ rpc: 'https://api.avax-test.network/ext/bc/C/rpc', privateKey }), gas },
+   },
+ });
+--- C:/Users/RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/package-web3.json	2026-12-16 09:45:07.502841100 -0300
++++ package.json	2026-12-16 09:45:13.932922400 -0300
+@@ -11,7 +11,7 @@
+   "author": "",
+   "license": "ISC",
+   "dependencies": {
+-    "@abichain/adapter-web3": "file:../../biblioteca-geração-contratos/packages/adapter-web3",
++    "@abichain/adapter-viem": "file:../../biblioteca-geração-contratos/packages/adapter-viem",
+     "@abichain/core": "file:../../biblioteca-geração-contratos/packages/core",
+     "@types/cors": "^2.8.12",
+     "@types/express": "^4.17.14",
+@@ -29,7 +29,7 @@
+     "socket.io-client": "^4.6.1",
+     "sqlite3": "^5.1.6",
+     "ts-node": "^10.9.1",
+-    "web3": "^1.7.3"
++    "viem": "^2.58.13"
+   },
+   "devDependencies": {
+     "@types/node": "^18.15.11",
