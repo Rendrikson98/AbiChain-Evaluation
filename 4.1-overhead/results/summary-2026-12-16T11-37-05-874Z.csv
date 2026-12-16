@@ -1,0 +1,7 @@
+adapter,op,direto_mediana_ms,direto_p95_ms,biblioteca_mediana_ms,biblioteca_p95_ms,overhead_mediana_ms,overhead_pct
+viem,read,0.744,1.245,0.782,1.235,0.038,5.2
+viem,write,3.629,5.396,4.539,6.413,0.910,25.1
+viem,deploy,4.122,4.743,5.461,6.415,1.339,32.5
+web3,read,0.702,1.105,0.847,1.327,0.145,20.6
+web3,write,5.302,6.635,3.735,5.253,-1.567,-29.6
+web3,deploy,6.300,7.871,4.679,6.119,-1.621,-25.7
