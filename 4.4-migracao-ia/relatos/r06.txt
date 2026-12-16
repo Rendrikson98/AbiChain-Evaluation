@@ -1,0 +1,7 @@
+claude-sonnet-5-5
+Arquivos: package.json, tsconfig.json, src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- viem ^2.0.0; typescript ^5.0.4; tsconfig lib es2020.
+- selectNetwork devolve { publicClient, walletClient }; privateKeyToAccount uma vez.
+- Aguarda recibo, lança em revert, setGasUsed(Number(gasUsed)); leituras bigint -> string.
+- createVideo devolve { _address, receipt }; escritas devolvem recibo viem (bigint).
+- handlerasyncErrors: error?.data?.reason ou error.walk(). estimateGas({}) mantido sem bytecode.

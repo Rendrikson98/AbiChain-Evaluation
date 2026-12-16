@@ -1,0 +1,8 @@
+claude-sonnet-5-5
+Arquivos: package.json, tsconfig.json, src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, transport }; walletClient com privateKeyToAccount; mantém gas, gasPrice e 10 ETH; deploy devolve { _address (checksum), receipt }; escritas devolvem recibo.
+- send aguarda recibo e lança em revert; leituras String(...); uint256 -> BigInt.
+- handlerasyncErrors: error.walk(...) com fallback error.data.reason.
+- package.json: viem ^2.0.0, typescript ^5.0.4; tsconfig lib es6 -> es2020.
+- estimateGas sem data mantido ({ account }).
+Riscos declarados: não executado nem tipado; recibo com bigint quebra JSON.stringify; endereço inválido falha dentro do handleAsyncError.

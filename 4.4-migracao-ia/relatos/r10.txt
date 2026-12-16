@@ -1,0 +1,7 @@
+claude-sonnet-5-5
+Arquivos: package.json, src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient } (http); conta via privateKeyToAccount; mantém gas 6721975, gasPrice 20 gwei, value 10 ETH (legacy).
+- .send() -> writeContract/deployContract + waitForTransactionReceipt; createVideo devolve {...receipt, _address}; _address gravado no db; gasUsed bigint -> Number() antes de setGasUsed.
+- Leituras: bigint -> string (helper stringify).
+- handleAsyncError lê error.data?.reason ou error.walk(...).
+- estimateGas do deploy mantido sem data (preserva o valor; aparenta bug antigo).

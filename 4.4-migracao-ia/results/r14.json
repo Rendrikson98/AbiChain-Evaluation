@@ -1,0 +1,25 @@
+{
+  "label": "r14",
+  "date": "2026-12-16T13:15:00.841Z",
+  "typecheck": {
+    "erros": 5,
+    "mensagens": [
+      "../../../../RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/m44/runs/r14/backend/src/middleware/StreamingChain/Controller/ethController.ts(1,56): error TS2724: '\"viem\"' has no exported member named 'privateKeyToAccount'. Did you mean 'PrivateKeyAccount'?",
+      "../../../../RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/m44/runs/r14/backend/src/middleware/StreamingChain/Controller/ethController.ts(33,52): error TS2345: Argument of type '{ gas: bigint; gasPrice: bigint; abi: Abi; bytecode: Hex; args: (bigint | `0x${string}`)[]; value: bigint; }' is not assignable to parameter of type 'DeployContractParameters<Abi, undefined, { client: Client<Transport, Chain | undefined, { address: `0x${string}`; nonceManager?: NonceManager | undefined; sign?: ((parameters: { ...; }) => Promise<...>) | undefined; ... 6 more ...; type: \"local\"; } | JsonRpcAccount | undefined>; ... 22 more ...; source?: undefined; ...'.",
+      "../../../../RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/m44/runs/r14/backend/src/middleware/StreamingChain/Controller/ethController.ts(52,51): error TS2345: Argument of type '{ gas: bigint; gasPrice: bigint; address: Address; abi: Abi; functionName: string; args: bigint[]; }' is not assignable to parameter of type 'WriteContractParameters<Abi, \"updateInfoVideo\", bigint[], undefined, { client: Client<Transport, Chain | undefined, { address: `0x${string}`; nonceManager?: NonceManager | undefined; ... 7 more ...; type: \"local\"; } | JsonRpcAccount | undefined>; ... 22 more ...; source?: undefined; } | { ...; } | { ...; } | { ...; ...'.",
+      "../../../../RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/m44/runs/r14/backend/src/middleware/StreamingChain/Controller/ethController.ts(103,51): error TS2345: Argument of type '{ gas: bigint; gasPrice: bigint; address: Address; abi: Abi; functionName: string; args: (bigint | `0x${string}`)[]; }' is not assignable to parameter of type 'WriteContractParameters<Abi, \"addTransfer\", (bigint | `0x${string}`)[], undefined, { client: Client<Transport, Chain | undefined, { address: `0x${string}`; nonceManager?: NonceManager | undefined; ... 7 more ...; type: \"local\"; } | JsonRpcAccount | undefined>; ... 22 more ...; source?: undefined; } | { ...; } | { .....'.",
+      "../../../../RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/m44/runs/r14/backend/src/middleware/StreamingChain/Controller/ethController.ts(122,51): error TS2345: Argument of type '{ gas: bigint; gasPrice: bigint; address: Address; abi: Abi; functionName: string; args: `0x${string}`[]; }' is not assignable to parameter of type 'WriteContractParameters<Abi, \"removeTransferByAddress\", `0x${string}`[], undefined, { client: Client<Transport, Chain | undefined, { address: `0x${string}`; nonceManager?: NonceManager | undefined; ... 7 more ...; type: \"local\"; } | JsonRpcAccount | undefined>; ... 22 more ...; source?: undefined; } | { ...; } | { ....'."
+    ]
+  },
+  "casos": [
+    {
+      "caso": "carrega o módulo",
+      "categoria": "execução",
+      "ok": false,
+      "detalhe": "(0 , import_viem.privateKeyToAccount) is not a function"
+    }
+  ],
+  "falhas": [
+    "execução: carrega o módulo"
+  ]
+}

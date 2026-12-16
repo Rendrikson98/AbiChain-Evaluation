@@ -1,0 +1,6 @@
+claude-opus-5-5
+Arquivos: package.json (viem ^2.21.0, typescript ^5.0.4), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve um cliente (publicClient.extend(walletActions)); privateKeyToAccount; chain: null; legacy, gas e gasPrice fixos.
+- uint256 -> string; viewAccountsTransfer arrays com chaves nomeadas; recibo com números, status true, events {}, sem logs; revert lança; createVideo devolve { _address, options.address } com checksum.
+- estimateGas vazio mantido.
+- handleAsyncError: ?. e walk.

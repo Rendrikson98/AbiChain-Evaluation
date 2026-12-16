@@ -1,0 +1,6 @@
+claude-haiku-5-5
+Arquivos: package.json (viem ^2.21.0), tsconfig.json (lib + es2020.bigint), Controller/ethController.ts, src/status-monitor.ts, errors/handlerasyncErrors.ts
+- uint256 -> string; viewAccountsTransfer percent string.
+- waitReceipt lança 'Transaction has been reverted by the EVM'; createVideo devolve recibo com _address.
+- privateKeyToAccount uma vez no módulo.
+- estimateGas do deploy mantido sem bytecode (bug latente mantido de propósito). Tipos de ABI com casts.

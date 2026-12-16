@@ -1,0 +1,7 @@
+claude-opus-5-5 (respondeu em inglês)
+Arquivos: package.json (viem ^2.21.0, typescript ^5.4.5), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient }; assina localmente se a chave for de addressPlatform, senão o nó assina; chain: null; gas, gasPrice, 10 ETH mantidos.
+- Recibos formato web3 (números, status true); revert lança; uint256 -> string; endereço com checksum no banco; createVideo devolve { _address, options: { address } }.
+- estimateGas sem bytecode mantido.
+- handleAsyncError percorre erros aninhados do viem.
+- viewAccountsTransfer devolve objetos sem chaves numéricas.

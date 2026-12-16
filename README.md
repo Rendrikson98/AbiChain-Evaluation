@@ -100,6 +100,52 @@ O `status-monitor.ts` inclui código de monitoramento que não muda; a conta usa
 
 A adoção expôs uma limitação da biblioteca: os pacotes só declaravam `import` em `exports`, e o backend CommonJS não conseguia carregá-los. Corrigido na change `support-commonjs-consumers` da biblioteca (condição `default`, Node ≥ 22.12).
 
+## 4.4 Migração por agente de IA × troca de adaptador
+
+```powershell
+node 4.4-migracao-ia/preparar.ts <pasta>          # entrada congelada (StreamingChain 48d1809)
+node 4.4-migracao-ia/avaliar.ts <pasta> <rótulo>  # typecheck + 17 casos no Anvil
+```
+
+Cada migração foi feita por um subagente do Claude Code com contexto novo, restrito a uma cópia da entrada, com o prompt fixo de [`prompt.md`](4.4-migracao-ia/prompt.md) (migrar de web3 v1 para viem, sem instalar nem executar). Opus: r01–r05; Sonnet: r06–r10; Haiku: r11–r15 (versão 5.5, informada pelos próprios agentes). O avaliador foi escrito e calibrado no original antes das execuções; os hashes estão em `hashes-antes-das-execucoes.txt`, com uma correção de ambiente registrada (Anvil com chainId 1337, o do Ganache). Diffs em `migracoes/`, relatos dos agentes em `relatos/`, resultados em `results/`.
+
+O oráculo é o comportamento pretendido do original. O original falha em 3 dos 17 casos (gas do deploy, revert e concorrência); por isso a tabela separa **regressões** (casos que o original passa e a versão falha) de **correções** (o contrário).
+
+### Resultado (2026-12-16)
+
+| Versão | Typecheck (tsconfig do backend) | Casos | Regressões | Correções |
+|---|---|---|---|---|
+| original (web3 v1) | 0 erros | 14/17 | — | — |
+| r01 Opus | 206 erros (dependências, `lib` insuficiente) | 13/17 | endereço sem checksum | — |
+| r02 Opus | 0 | 14/17 | — | — |
+| r03 Opus | 4 | 14/17 | — | — |
+| r04 Opus | 0 | 14/17 | — | — |
+| r05 Opus | 0 | 14/17 | — | — |
+| r06 Sonnet | 0 | 12/17 | endereço, recibo | — |
+| r07 Sonnet | 0 | 13/17 | recibo | — |
+| r08 Sonnet | 0 | 14/17 | recibo | gas do deploy |
+| r09 Sonnet | 0 | 15/17 | — | gas do deploy |
+| r10 Sonnet | 0 | 12/17 | endereço, recibo | — (revert passa a não lançar) |
+| r11 Haiku | 0 | 12/17 | endereço, recibo | — |
+| r12 Haiku | 4 | 13/17 | endereço | — |
+| r13 Haiku | 3 | 12/17 | endereço, recibo | — |
+| r14 Haiku | 5 | não carrega | `privateKeyToAccount` importado de `viem` | — |
+| r15 Haiku | 4 | 12/17 | endereço, recibo | — |
+| adoção da biblioteca (4.2, adaptador viem) | 5 (bigint com `target` ES5) | 10/17 | 4× tipo de retorno (bigint), recibo, parâmetros de gas | gas do deploy, revert |
+| adoção corrigida (limite fixo na rede, `target` ES2020), viem | 0 | 12/17 | 4× tipo de retorno (bigint), recibo | gas do deploy, revert, concorrência |
+| adoção corrigida, web3 | 0 | 12/17 | iguais às do viem | iguais às do viem |
+
+Resumo:
+- **Sem regressão:** Opus 4/5, Sonnet 1/5, Haiku 0/5. **Compila com o tsconfig do backend e sem regressão:** Opus 3/5, Sonnet 1/5, Haiku 0/5.
+- **Nenhuma migração recupera o motivo do revert:** todas mantêm o gas fixo, a transação é minerada e reverte, e o recibo não traz o motivo. Várias alegaram ter corrigido o tratador de erros, mas o caso continua falhando. r10 passa a devolver sucesso em transação revertida.
+- **Nenhuma migração resolve a concorrência** (o original também falha: nonce repetido).
+- **Duas corrigem o gas do deploy** (r08, r09), por decisão própria; 13 mantêm o bug de propósito para preservar o valor.
+- **A adoção da biblioteca tem mais regressões que as boas migrações**, porque adota de propósito o formato normalizado (bigint, recibo `status: 'success'`) e a estimativa de gas no lugar do limite fixo; corrige o gas do deploy e o motivo do revert, mas falha na concorrência por outro motivo: as três transações estimam o gas sobre o mesmo estado e a que dispara o pagamento (5ª visualização) fica sem gas, reportada como "revert sem motivo". Depois de adotada, a troca de adaptador web3 → viem não muda nenhum caso (4.2).
+
+Correção (change `handle-out-of-gas-and-fixed-gas-limit` da biblioteca): a falta de gas passou a ser `kind: 'out-of-gas'`, e a rede passou a aceitar um limite fixo. A adoção declara `gas: 6_721_975n`, como o original, e o `tsconfig` do backend passou a `target`/`lib` ES2020 (literais bigint). Com isso a adoção compila, passa nos três casos em que o original falha e só diverge no formato normalizado (bigint e recibo), que é decisão de projeto. Trocar o adaptador para web3 não muda nenhum caso. Patch: `4.2-estudo-caso/results/adocao-viem-gas-fixo.patch`.
+
+Limitações: os agentes não puderam instalar nem executar; temperatura e parâmetros não são controlados; os subagentes herdam o ambiente da sessão (há comentários `shortcut:` vindos de um plugin de estilo ativo, em r01, r03 e r12); o avaliador foi escrito por quem escreveu a biblioteca; o número de correções manuais até passar ainda não foi medido.
+
 ## 4.5 Comparação com bibliotecas existentes
 
 ```powershell

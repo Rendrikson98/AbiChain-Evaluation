@@ -1,0 +1,7 @@
+claude-opus-5-5
+Arquivos: package.json (viem ^2.21.0, typescript ^5.0.4), tsconfig.json (lib + es2020.bigint), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve um cliente (walletClient.extend(publicActions)); privateKeyToAccount; chain: null; legacy fixo.
+- Transações aguardam recibo e lançam em revert; recibo no formato web3 (números, status true, events {}); setGasUsed recebe number.
+- uint256 -> string; viewAccountsTransfer com chaves nomeadas; createVideo devolve _address e options.address com checksum.
+- estimateGas vazio mantido de propósito.
+- handler: error.walk.

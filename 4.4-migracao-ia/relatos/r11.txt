@@ -1,0 +1,6 @@
+claude-haiku-5-5
+Arquivos: package.json (viem ^2.0.0, typescript ^5.0.4), tsconfig.json (lib + es2020.bigint), src/status-monitor.ts, Controller/ethController.ts (handlerasyncErrors NÃO alterado)
+- Leituras uint256 -> string; createVideo retorna _address; recibos de escrita são os do viem (bigint, status 'success').
+- waitReceipt lança em revert; gas 6721975, 20 gwei, 10 ETH.
+- privateKeyToAccount; BigInt() em vez de literais.
+- estimateGas do deploy continua sem bytecode.

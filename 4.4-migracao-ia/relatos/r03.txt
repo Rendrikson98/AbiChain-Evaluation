@@ -1,0 +1,7 @@
+claude-opus-5-5
+Arquivos: package.json (viem ^2.21.0, typescript ^5.4.5), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve um cliente (walletClient.extend(publicActions)); privateKeyToAccount; chain: null; legacy, 20 gwei, gas e 10 ETH mantidos.
+- uint256 -> string; itens de viewAccountsTransfer como array com chaves nomeadas; recibos bigint -> number, status true; revert lança.
+- createVideo grava checksum; devolve { _address, options: { address } } (marcado "shortcut:").
+- estimateGas vazio mantido com comentário.
+- handleAsyncError: walk nos erros encadeados + optional chaining.

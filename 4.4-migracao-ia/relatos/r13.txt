@@ -1,0 +1,5 @@
+claude-haiku-5-5
+Arquivos: package.json (viem ^2.21.0), tsconfig.json (lib + es2020.bigint), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork mantém nome e throw; privateKeyToAccount; gas 6721975, 20 gwei, 10 ETH como BigInt.
+- createVideo retorna { _address }; recibos JSON com bigint -> number; leituras uint -> string; waitReceipt lança em revert.
+- estimateGas mantido com data undefined.

@@ -1,0 +1,153 @@
+{
+  "label": "biblioteca-web3-gas-fixo",
+  "date": "2026-12-16T13:29:56.713Z",
+  "typecheck": {
+    "erros": 0,
+    "mensagens": []
+  },
+  "casos": [
+    {
+      "caso": "carrega o módulo",
+      "categoria": "execução",
+      "ok": true
+    },
+    {
+      "caso": "createVideo conclui",
+      "categoria": "execução",
+      "ok": true
+    },
+    {
+      "caso": "endereço gravado no banco com checksum",
+      "categoria": "endereço",
+      "ok": true,
+      "detalhe": "0xD9664B029710455EE9d31Df9F25d9eE38B9c32F4"
+    },
+    {
+      "caso": "gas registrado no deploy = gas do recibo, como number",
+      "categoria": "gas registrado",
+      "ok": true,
+      "detalhe": {
+        "registrado": {
+          "type": "number",
+          "value": "1429380"
+        },
+        "recibo": "1429380"
+      }
+    },
+    {
+      "caso": "getInfoVideo inicial: strings",
+      "categoria": "tipo de retorno",
+      "ok": false,
+      "detalhe": {
+        "totalViews": "bigint:0",
+        "retentionRate": "bigint:0",
+        "totalViewingTime": "bigint:0"
+      }
+    },
+    {
+      "caso": "updateInfo conclui",
+      "categoria": "execução",
+      "ok": true,
+      "detalhe": []
+    },
+    {
+      "caso": "recibo no formato web3 (status true, gasUsed number)",
+      "categoria": "recibo",
+      "ok": false,
+      "detalhe": {
+        "status": "string:success",
+        "gasUsed": "bigint:113388"
+      }
+    },
+    {
+      "caso": "gas registrado nas transações como number",
+      "categoria": "gas registrado",
+      "ok": true,
+      "detalhe": [
+        {
+          "type": "number",
+          "value": "113388"
+        },
+        {
+          "type": "number",
+          "value": "44988"
+        }
+      ]
+    },
+    {
+      "caso": "getInfoVideo após 2 visualizações: strings",
+      "categoria": "tipo de retorno",
+      "ok": false,
+      "detalhe": {
+        "totalViews": "bigint:2",
+        "retentionRate": "bigint:40",
+        "totalViewingTime": "bigint:80"
+      }
+    },
+    {
+      "caso": "3 updateInfo concorrentes concluem (nonce)",
+      "categoria": "nonce",
+      "ok": true,
+      "detalhe": {
+        "falhas": [],
+        "totalViews": "5"
+      }
+    },
+    {
+      "caso": "addTransfer conclui",
+      "categoria": "execução",
+      "ok": true
+    },
+    {
+      "caso": "viewAccountsTransfer: endereço com checksum e percent string",
+      "categoria": "tipo de retorno",
+      "ok": false,
+      "detalhe": [
+        {
+          "accountAddress": "string:0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+          "percent": "bigint:10"
+        }
+      ]
+    },
+    {
+      "caso": "revert: motivo registrado e Error(\"server error\")",
+      "categoria": "revert",
+      "ok": true,
+      "detalhe": {
+        "erro": "Error: server error",
+        "motivoRegistrado": true
+      }
+    },
+    {
+      "caso": "removeTransfer conclui e a lista fica vazia",
+      "categoria": "execução",
+      "ok": true,
+      "detalhe": []
+    },
+    {
+      "caso": "balanceOf: string em wei",
+      "categoria": "tipo de retorno",
+      "ok": false,
+      "detalhe": "bigint:9999999999999999990"
+    },
+    {
+      "caso": "transações legadas com gasPrice 20 gwei e gas 6721975",
+      "categoria": "parâmetros de gas",
+      "ok": true,
+      "detalhe": []
+    },
+    {
+      "caso": "deploy envia 10 ETH",
+      "categoria": "parâmetros de gas",
+      "ok": true,
+      "detalhe": "10000000000000000000"
+    }
+  ],
+  "falhas": [
+    "tipo de retorno: getInfoVideo inicial: strings",
+    "recibo: recibo no formato web3 (status true, gasUsed number)",
+    "tipo de retorno: getInfoVideo após 2 visualizações: strings",
+    "tipo de retorno: viewAccountsTransfer: endereço com checksum e percent string",
+    "tipo de retorno: balanceOf: string em wei"
+  ]
+}

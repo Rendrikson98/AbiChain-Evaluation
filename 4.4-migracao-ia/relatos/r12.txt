@@ -1,0 +1,7 @@
+claude-haiku-5-5
+Arquivos: package.json (viem ^2.21.0, typescript ^5.4.5), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient }; conta por chamada (privateKeyToAccount).
+- Leituras -> string; recibos via toLegacyReceipt (bigint -> number, status boolean); createVideo devolve { _address, receipt }.
+- legacy, gas 6721975, 20 gwei; parseEther('10'); revert lança.
+- estimateGas sem data mantido, marcado com comentário "shortcut" (indício de que o subagente herdou o plugin de estilo da sessão).
+- Notou: querys.js faz require("./contracts") ausente no trecho; insertRow sem await.

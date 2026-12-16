@@ -1,0 +1,8 @@
+claude-opus-5-5
+Arquivos: package.json (viem ^2.21.0, typescript ^5.4.5), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient } com chains do viem (ganache = chainId 1337, fantomTestnet, avalancheFuji); gas 6721975, 20 gwei, 10 ETH.
+- Recibos com número, status booleano, revert lança; uint256 -> string; viewAccountsTransfer com chaves nomeadas.
+- createVideo devolve contrato viem com _address e options.address.
+- estimateGas vazio mantido de propósito, marcado "shortcut:".
+- handleAsyncError busca motivo no erro do viem.
+Riscos declarados: recibo sem events; chainId fixo 1337 recusa nó com outro chainId; chave privada no código-fonte.

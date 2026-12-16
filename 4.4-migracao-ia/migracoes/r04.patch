@@ -1,0 +1,289 @@
+diff --git a/backend/package.json b/backend/package.json
+--- a/backend/package.json
++++ b/backend/package.json
+@@ -27,7 +27,7 @@
+     "socket.io-client": "^4.6.1",
+     "sqlite3": "^5.1.6",
+     "ts-node": "^10.9.1",
+-    "web3": "^1.7.3"
++    "viem": "^2.21.0"
+   },
+   "devDependencies": {
+     "@types/node": "^18.15.11",
+@@ -35,6 +35,6 @@
+     "@types/on-finished": "^2.3.1",
+     "@types/pidusage": "^2.0.2",
+     "nodemon": "^2.0.16",
+-    "typescript": "^4.9.3"
++    "typescript": "^5.0.4"
+   }
+ }
+diff --git a/backend/src/middleware/StreamingChain/Controller/ethController.ts b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+--- a/backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,66 +1,94 @@
++import { getAddress, parseEther } from 'viem';
++import { privateKeyToAccount } from 'viem/accounts';
+ import { videoContract } from '../../../constants/contracts';
+ import { selectNetwork, setGasUsed } from '../../../status-monitor';
+ import handleAsyncError from '../errors/handlerasyncErrors';
+ const db = require('../database/querys');
+ 
+ const eth = selectNetwork('ganache');
++const abi = videoContract.abi as any;
++const txOptions = {
++  account: privateKeyToAccount(videoContract.privatekey as `0x${string}`),
++  chain: null, // sem chain fixa: viem consulta o chainId no nó, como o web3
++  gas: BigInt(6721975),
++  gasPrice: BigInt('20000000000'),
++};
++
++// Espera o recibo, falha em revert e devolve no formato do web3 v1 (números, status booleano, sem logs)
++const waitReceipt = async (hash: `0x${string}`) => {
++  const { logs, ...receipt } = await eth.waitForTransactionReceipt({ hash });
++  if (receipt.status !== 'success') {
++    throw new Error('Transaction has been reverted by the EVM');
++  }
++  return {
++    ...receipt,
++    blockNumber: Number(receipt.blockNumber),
++    cumulativeGasUsed: Number(receipt.cumulativeGasUsed),
++    effectiveGasPrice: Number(receipt.effectiveGasPrice),
++    gasUsed: Number(receipt.gasUsed),
++    status: true,
++    events: {},
++  };
++};
++
++const send = async (address: string, functionName: string, args: any[]) => {
++  const hash = await eth.writeContract({
++    ...txOptions,
++    address,
++    abi,
++    functionName,
++    args,
++  });
++  const response = await waitReceipt(hash);
++  setGasUsed(response.gasUsed); //gás usado na requisição
++
++  return response;
++};
++
++const read = (address: string, functionName: string) =>
++  eth.readContract({ address, abi, functionName });
+ 
+ const createVideo = async (
+   contentCreatorAddress: string,
+   cpmValue: number,
+   idenfierContent: string | number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any);
+-
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-    const gasUsed = await eth.estimateGas({ data: contract.bytecode }); // gás estimado no deploy do contrato
+-
+-    const deployContract = await contract
+-      .deploy({
+-        data: videoContract.bytecode,
+-        arguments: [contentCreatorAddress, cpmValue],
+-      })
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-        value: 10 * 1e18,
+-      });
++    // o código web3 passava `contract.bytecode` (inexistente, undefined): mantida a mesma estimativa
++    const gasUsed = Number(await eth.estimateGas({ data: undefined })); // gás estimado no deploy do contrato
++
++    const hash = await eth.deployContract({
++      ...txOptions,
++      abi,
++      bytecode: videoContract.bytecode,
++      args: [contentCreatorAddress, BigInt(cpmValue)],
++      value: parseEther('10'),
++    });
++    const address = getAddress((await waitReceipt(hash)).contractAddress);
+ 
+     setGasUsed(gasUsed);
+ 
+-    db.insertRow(idenfierContent, deployContract._address);
++    db.insertRow(idenfierContent, address);
+ 
+-    return deployContract;
++    // web3 devolvia a instância do contrato; mantidos os campos de endereço
++    return { _address: address, options: { address } };
+   });
+ };
+ 
+ const updateInfo = async (contractAddress: string, assistedTime: number) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-  return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods.updateInfoVideo(assistedTime).send({
+-      from: videoContract.addressPlatform,
+-      gas: 6721975,
+-      gasPrice: '20000000000',
+-    });
+-    setGasUsed(response.gasUsed); //gás usado na requisição
+-
+-    return response;
+-  });
++  return handleAsyncError(() =>
++    send(contractAddress, 'updateInfoVideo', [BigInt(assistedTime)])
++  );
+ };
+ 
+ const getInfoVideo = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.getInfoVideo().call();
++    const data = await read(contractAddress, 'getInfoVideo');
++    // web3 v1 devolvia uint256 como string decimal
+     const response = {
+-      totalViews: data.totalViews,
+-      retentionRate: data.retentionRate,
+-      totalViewingTime: data.totalViewingTime,
++      totalViews: data.totalViews.toString(),
++      retentionRate: data.retentionRate.toString(),
++      totalViewingTime: data.totalViewingTime.toString(),
+     };
+ 
+     return response;
+@@ -68,10 +96,8 @@ const getInfoVideo = async (contractAddress: string) => {
+ };
+ 
+ const balanceOf = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.balanceOf().call();
++    const data = (await read(contractAddress, 'balanceOf')).toString();
+     console.log(await db.selectAllContracts());
+     console.log(data);
+ 
+@@ -84,49 +110,30 @@ const addTransfer = async (
+   accountAddress: string,
+   percent: number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+-  return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .addTransfer(accountAddress, percent)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
+-
+-    return response;
+-  });
++  return handleAsyncError(() =>
++    send(contractAddress, 'addTransfer', [accountAddress, BigInt(percent)])
++  );
+ };
+ 
+ const removeTransfer = async (
+   contractAddress: string,
+   accountAddres: string
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-  return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .removeTransferByAddress(accountAddres)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
+-
+-    return response;
+-  });
++  return handleAsyncError(() =>
++    send(contractAddress, 'removeTransferByAddress', [accountAddres])
++  );
+ };
+ 
+ const viewAccountsTransfer = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.viewAccountsTransfer().call();
++    const rows = await read(contractAddress, 'viewAccountsTransfer');
++    // formato do web3 v1: array posicional com chaves nomeadas, uint256 como string
++    const data = rows.map(({ accountAddress, percent }: any) =>
++      Object.assign([accountAddress, percent.toString()], {
++        accountAddress,
++        percent: percent.toString(),
++      })
++    );
+     console.log(data);
+     return data;
+   });
+diff --git a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+--- a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
++++ b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+@@ -5,10 +5,11 @@ const handleAsyncError = async <T = any>(
+   try {
+     return await func(...params);
+   } catch (error: any) {
+-    if (error['data'].reason) {
+-      console.log(
+-        `Ocorreu um erro na execução da função porque ${error.data.reason}`
+-      );
++    // erros do viem trazem o motivo do revert num erro interno (walk)
++    const reason =
++      error?.data?.reason ?? error?.walk?.((e: any) => e?.reason)?.reason;
++    if (reason) {
++      console.log(`Ocorreu um erro na execução da função porque ${reason}`);
+     } else {
+       console.log(error);
+     }
+diff --git a/backend/src/status-monitor.ts b/backend/src/status-monitor.ts
+--- a/backend/src/status-monitor.ts
++++ b/backend/src/status-monitor.ts
+@@ -4,7 +4,7 @@ import fs from 'fs';
+ import path from 'path';
+ import onFinished from 'on-finished';
+ import { NextFunction } from 'express';
+-import Web3 from 'web3';
++import { createPublicClient, http, walletActions } from 'viem';
+ 
+ let cpu: string;
+ let totalCpu: number = 0;
+@@ -232,10 +232,10 @@ const selectNetwork = (network: 'ganache' | 'fantom' | 'avalanche'): any => {
+     throw new Error('Invalid Network');
+   }
+ 
+-  const provider = new Web3.providers.HttpProvider(UrlConnection);
+-  const { eth } = new Web3(provider);
+-
+-  return eth;
++  // um só cliente com ações de leitura e escrita, como o antigo `eth`
++  return createPublicClient({ transport: http(UrlConnection) }).extend(
++    walletActions
++  );
+ };
+ 
+ export { interval, logger, selectNetwork, setGasUsed };
+diff --git a/backend/tsconfig.json b/backend/tsconfig.json
+--- a/backend/tsconfig.json
++++ b/backend/tsconfig.json
+@@ -13,7 +13,7 @@
+     /* Language and Environment */
+     //"target": "es2016" /* Set the JavaScript language version for emitted JavaScript and include compatible library declarations. */,
+     "lib": [
+-      "es6"
++      "es2020"
+     ] /* Specify a set of bundled library declaration files that describe the target runtime environment. */,
+     // "jsx": "preserve",                                /* Specify what JSX code is generated. */
+     "experimentalDecorators": true /* Enable experimental support for TC39 stage 2 draft decorators. */,

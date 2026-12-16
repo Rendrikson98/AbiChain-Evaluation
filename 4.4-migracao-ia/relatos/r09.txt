@@ -1,0 +1,6 @@
+claude-sonnet-5-5
+Arquivos: package.json, tsconfig.json, src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient }; privateKeyToAccount; mantém gas, gasPrice, 10 ETH.
+- Recibo com números e status booleano; createVideo devolve recibo com _address checksum; leituras e percent string; revert lança.
+- handlerasyncErrors: data?.reason ou walk. typescript ^5.4.0; tsconfig target e lib es2020.
+- estimateGas do deploy corrigido com encodeDeployData (valor muda).

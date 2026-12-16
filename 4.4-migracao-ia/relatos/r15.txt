@@ -1,0 +1,6 @@
+claude-haiku-5-5
+Arquivos: package.json (viem ^2.21.0), tsconfig.json (lib es2020), src/status-monitor.ts, Controller/ethController.ts, errors/handlerasyncErrors.ts
+- selectNetwork devolve { publicClient, walletClient }; privateKeyToAccount; from = conta derivada.
+- Leituras e recibos bigint -> string (helper plain); revert lança; gas/gasPrice/value iguais; deploy retorna _address.
+- estimateGas do deploy sem data.
+- handler: error.reason ?? error.data?.reason.

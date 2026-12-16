@@ -1,0 +1,296 @@
+diff --git a/backend/package.json b/backend/package.json
+--- a/backend/package.json
++++ b/backend/package.json
+@@ -27,7 +27,7 @@
+     "socket.io-client": "^4.6.1",
+     "sqlite3": "^5.1.6",
+     "ts-node": "^10.9.1",
+-    "web3": "^1.7.3"
++    "viem": "^2.21.0"
+   },
+   "devDependencies": {
+     "@types/node": "^18.15.11",
+diff --git a/backend/src/middleware/StreamingChain/Controller/ethController.ts b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+--- a/backend/src/middleware/StreamingChain/Controller/ethController.ts
++++ b/backend/src/middleware/StreamingChain/Controller/ethController.ts
+@@ -1,66 +1,79 @@
++import { type Abi, type Address, type Hex, parseEther, privateKeyToAccount } from 'viem';
+ import { videoContract } from '../../../constants/contracts';
+ import { selectNetwork, setGasUsed } from '../../../status-monitor';
+ import handleAsyncError from '../errors/handlerasyncErrors';
+ const db = require('../database/querys');
+ 
+-const eth = selectNetwork('ganache');
++const abi = videoContract.abi as Abi;
++const platformAccount = privateKeyToAccount(videoContract.privatekey as Hex);
++const { publicClient, walletClient } = selectNetwork('ganache', platformAccount);
++
++const txOptions = {
++  gas: BigInt(6721975),
++  gasPrice: BigInt('20000000000'),
++};
++
++// web3 v1 rejeitava o send quando o recibo vinha com status de falha; viem não rejeita
++const waitReceipt = async (hash: Hex) => {
++  const receipt = await publicClient.waitForTransactionReceipt({ hash });
++  if (receipt.status !== 'success') {
++    throw new Error('Transaction has been reverted by the EVM');
++  }
++  return receipt;
++};
+ 
+ const createVideo = async (
+   contentCreatorAddress: string,
+   cpmValue: number,
+   idenfierContent: string | number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any);
+-
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-    const gasUsed = await eth.estimateGas({ data: contract.bytecode }); // gás estimado no deploy do contrato
+-
+-    const deployContract = await contract
+-      .deploy({
+-        data: videoContract.bytecode,
+-        arguments: [contentCreatorAddress, cpmValue],
+-      })
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-        value: 10 * 1e18,
+-      });
+-
+-    setGasUsed(gasUsed);
+-
+-    db.insertRow(idenfierContent, deployContract._address);
+-
+-    return deployContract;
++    const gasUsed = await publicClient.estimateGas({}); // gás estimado no deploy do contrato (bytecode ausente, igual ao original)
++
++    const hash = await walletClient.deployContract({
++      abi,
++      bytecode: videoContract.bytecode as Hex,
++      args: [contentCreatorAddress as Address, BigInt(cpmValue)],
++      value: parseEther('10'),
++      ...txOptions,
++    });
++    const receipt = await waitReceipt(hash);
++
++    setGasUsed(Number(gasUsed));
++
++    db.insertRow(idenfierContent, receipt.contractAddress);
++
++    return { ...receipt, _address: receipt.contractAddress };
+   });
+ };
+ 
+ const updateInfo = async (contractAddress: string, assistedTime: number) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods.updateInfoVideo(assistedTime).send({
+-      from: videoContract.addressPlatform,
+-      gas: 6721975,
+-      gasPrice: '20000000000',
++    const hash = await walletClient.writeContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'updateInfoVideo',
++      args: [BigInt(assistedTime)],
++      ...txOptions,
+     });
+-    setGasUsed(response.gasUsed); //gás usado na requisição
++    const response = await waitReceipt(hash);
++    setGasUsed(Number(response.gasUsed)); //gás usado na requisição
+ 
+     return response;
+   });
+ };
+ 
+ const getInfoVideo = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.getInfoVideo().call();
++    const data = (await publicClient.readContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'getInfoVideo',
++    })) as { totalViews: bigint; retentionRate: bigint; totalViewingTime: bigint };
+     const response = {
+-      totalViews: data.totalViews,
+-      retentionRate: data.retentionRate,
+-      totalViewingTime: data.totalViewingTime,
++      totalViews: data.totalViews.toString(),
++      retentionRate: data.retentionRate.toString(),
++      totalViewingTime: data.totalViewingTime.toString(),
+     };
+ 
+     return response;
+@@ -68,14 +81,16 @@ const getInfoVideo = async (contractAddress: string) => {
+ };
+ 
+ const balanceOf = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.balanceOf().call();
++    const data = (await publicClient.readContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'balanceOf',
++    })) as bigint;
+     console.log(await db.selectAllContracts());
+     console.log(data);
+ 
+-    return data;
++    return data.toString();
+   });
+ };
+ 
+@@ -84,19 +99,16 @@ const addTransfer = async (
+   accountAddress: string,
+   percent: number
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+-
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .addTransfer(accountAddress, percent)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
++    const hash = await walletClient.writeContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'addTransfer',
++      args: [accountAddress as Address, BigInt(percent)],
++      ...txOptions,
++    });
++    const response = await waitReceipt(hash);
++    setGasUsed(Number(response.gasUsed));
+ 
+     return response;
+   });
+@@ -106,29 +118,34 @@ const removeTransfer = async (
+   contractAddress: string,
+   accountAddres: string
+ ) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    eth.accounts.wallet.add(videoContract.privatekey);
+-
+-    const response = await contract.methods
+-      .removeTransferByAddress(accountAddres)
+-      .send({
+-        from: videoContract.addressPlatform,
+-        gas: 6721975,
+-        gasPrice: '20000000000',
+-      });
+-    setGasUsed(response.gasUsed);
++    const hash = await walletClient.writeContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'removeTransferByAddress',
++      args: [accountAddres as Address],
++      ...txOptions,
++    });
++    const response = await waitReceipt(hash);
++    setGasUsed(Number(response.gasUsed));
+ 
+     return response;
+   });
+ };
+ 
+ const viewAccountsTransfer = async (contractAddress: string) => {
+-  const contract = new eth.Contract(videoContract.abi as any, contractAddress);
+   return handleAsyncError(async () => {
+-    const data = await contract.methods.viewAccountsTransfer().call();
+-    console.log(data);
+-    return data;
++    const data = (await publicClient.readContract({
++      address: contractAddress as Address,
++      abi,
++      functionName: 'viewAccountsTransfer',
++    })) as { accountAddress: Address; percent: bigint }[];
++    const response = data.map(({ accountAddress, percent }) => ({
++      accountAddress,
++      percent: percent.toString(),
++    }));
++    console.log(response);
++    return response;
+   });
+ };
+ 
+diff --git a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+--- a/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
++++ b/backend/src/middleware/StreamingChain/errors/handlerasyncErrors.ts
+@@ -5,7 +5,7 @@ const handleAsyncError = async <T = any>(
+   try {
+     return await func(...params);
+   } catch (error: any) {
+-    if (error['data'].reason) {
++    if (error?.data?.reason) {
+       console.log(
+         `Ocorreu um erro na execução da função porque ${error.data.reason}`
+       );
+diff --git a/backend/src/status-monitor.ts b/backend/src/status-monitor.ts
+--- a/backend/src/status-monitor.ts
++++ b/backend/src/status-monitor.ts
+@@ -4,7 +4,7 @@ import fs from 'fs';
+ import path from 'path';
+ import onFinished from 'on-finished';
+ import { NextFunction } from 'express';
+-import Web3 from 'web3';
++import { type Account, createPublicClient, createWalletClient, http } from 'viem';
+ 
+ let cpu: string;
+ let totalCpu: number = 0;
+@@ -225,17 +225,22 @@ const networkEndpoint = {
+   avalanche: 'https://api.avax-test.network/ext/bc/C/rpc',
+ };
+ 
+-const selectNetwork = (network: 'ganache' | 'fantom' | 'avalanche'): any => {
++const selectNetwork = (
++  network: 'ganache' | 'fantom' | 'avalanche',
++  account?: Account
++) => {
+   const UrlConnection = networkEndpoint[network] ?? null;
+ 
+   if (UrlConnection === null) {
+     throw new Error('Invalid Network');
+   }
+ 
+-  const provider = new Web3.providers.HttpProvider(UrlConnection);
+-  const { eth } = new Web3(provider);
++  const transport = http(UrlConnection);
+ 
+-  return eth;
++  return {
++    publicClient: createPublicClient({ transport }),
++    walletClient: createWalletClient({ account, transport }),
++  };
+ };
+ 
+ export { interval, logger, selectNetwork, setGasUsed };
+diff --git a/backend/tsconfig.json b/backend/tsconfig.json
+--- a/backend/tsconfig.json
++++ b/backend/tsconfig.json
+@@ -13,7 +13,8 @@
+     /* Language and Environment */
+     //"target": "es2016" /* Set the JavaScript language version for emitted JavaScript and include compatible library declarations. */,
+     "lib": [
+-      "es6"
++      "es6",
++      "es2020.bigint"
+     ] /* Specify a set of bundled library declaration files that describe the target runtime environment. */,
+     // "jsx": "preserve",                                /* Specify what JSX code is generated. */
+     "experimentalDecorators": true /* Enable experimental support for TC39 stage 2 draft decorators. */,

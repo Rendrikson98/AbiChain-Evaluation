@@ -1,0 +1,7 @@
+6710763b226b1ffd96b1641b00f2d74691e2d8324ec70d452b8422a974c1d803 *prompt.md
+aa874082ad16c77c88a683fba00992f3c278c23b73325051ec6bd08ec716ebae *avaliar.ts
+1ab2d5609fdc13c6ffa393d9d7e1e94d02ac4b9e8bfd1f252f01c49349e04b86 *preparar.ts
+
+# Correção de ambiente antes da avaliação (2026-12-16): Anvil com --chain-id 1337, igual ao Ganache do backend.
+# Motivo: a migração r01 fixou a rede ganache do viem (chainId 1337), e o Anvil padrão usa 31337.
+7bfb990c7c2a71118c3f6bef8ea4bd26943d6c59d7ef3eb4cbec968fae1e57f0 *avaliar.ts
