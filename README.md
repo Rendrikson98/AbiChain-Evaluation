@@ -4,7 +4,7 @@ Experimentos do artigo. Fica fora do repositório da biblioteca e usa os pacotes
 
 ## Preparação
 
-Requer Node 22.18 ou superior (roda `.ts` direto) e o Foundry (`anvil`, `forge`).
+Requer Node 22.18 ou superior (roda `.ts` direto), o Foundry (`anvil`, e `forge` no PATH para recompilar) e o `cloc` no PATH (só no 4.5). O 4.2 e o 4.4 também leem o commit `48d1809` do repositório StreamingChain, na pasta vizinha `../StreamingChain-repositório`, e usam a porta 7545.
 
 ```powershell
 npm run build --prefix ../biblioteca-geração-contratos
@@ -12,7 +12,20 @@ npm install
 npm run compile
 ```
 
-Os pacotes locais são consumidos pelo `dist`: depois de alterar a biblioteca, rode o build de novo.
+Os pacotes locais são consumidos pelo `dist`: depois de alterar a biblioteca, rode o build de novo. Os contratos já vêm compilados em `out/`; `npm run compile` só é necessário se eles mudarem.
+
+## Reproduzir cada experimento
+
+| Experimento | Comando | O que faz |
+|---|---|---|
+| 4.1 | `npm run overhead` | mede nos dois modos (Anvil e sem `eth_fillTransaction`) |
+| 4.1, chamadas ao nó | `npm run overhead:rpc` | conta as chamadas nos dois modos |
+| 4.2 | `npm run estudo-caso` | remonta as 4 versões do backend, executa e compara com o publicado |
+| 4.3 | `npm run multirede:tabelas` | refaz as tabelas a partir dos dados brutos; medir de novo exige carteira (`npm run multirede`) |
+| 4.4 | `npm run migracao` | remonta e avalia as 30 versões (original, 15 migrações, 11 corrigidas e 3 da biblioteca) e compara com o publicado |
+| 4.5 | `npm run comparacao` | roda as 5 versões do roteiro e conta linhas e conceitos |
+
+O 4.2 e o 4.4 não alteram o repositório StreamingChain nem os resultados publicados: montam as versões numa pasta temporária, a partir do commit e dos patches, e gravam em `cache/reproducao/`. No 4.4, o que se reproduz é a avaliação; gerar de novo as migrações com os modelos daria outros códigos.
 
 ## 4.1 Overhead da camada
 
@@ -24,10 +37,10 @@ Leitura, transação e deploy do contrato `Counter` com a biblioteca (adaptadore
 
 Quantidade por variante e rodada, configurável por variável de ambiente: `READS=200`, `WRITES=100`, `DEPLOYS=20`, `WARMUP=5`, `RUNS=5`. Cada rodada usa um Anvil novo.
 
-Com `NO_FILL=1`, as quatro variantes passam por um proxy que recusa `eth_fillTransaction` ("method not found"), simulando nós públicos sem esse método. O proxy adiciona latência igual para todas, então compare as variantes entre si dentro do mesmo modo, não os tempos absolutos entre modos.
+Com `--sem-fill` (ou `NO_FILL=1`), as quatro variantes passam por um proxy que recusa `eth_fillTransaction` ("method not found"), simulando nós públicos sem esse método. O proxy adiciona latência igual para todas, então compare as variantes entre si dentro do mesmo modo, não os tempos absolutos entre modos.
 
 ```powershell
-$env:NO_FILL='1'; npm run overhead; Remove-Item Env:NO_FILL
+node 4.1-overhead/bench.ts --sem-fill   # só este modo; npm run overhead roda os dois
 ```
 
 Saída em `4.1-overhead/results/`:
@@ -43,7 +56,7 @@ Ao final, o script confere que o contador do contrato bate com o número de tran
 node 4.1-overhead/rpc-count.ts
 ```
 
-Repete as mesmas variantes através de um proxy (`lib/rpc-counter.ts`) que conta os métodos JSON-RPC de cada uma. Uma execução de aquecimento por variante fica de fora da média, porque algumas chamadas só acontecem no primeiro uso (ex.: nonce inicial). O proxy adiciona latência, então este script não mede tempo. Também aceita `NO_FILL=1`. Saída: `4.1-overhead/results/rpc-*.csv`, com as chamadas por operação, por variante e método (`REPS=10` por padrão).
+Repete as mesmas variantes através de um proxy (`lib/rpc-counter.ts`) que conta os métodos JSON-RPC de cada uma. Uma execução de aquecimento por variante fica de fora da média, porque algumas chamadas só acontecem no primeiro uso (ex.: nonce inicial). O proxy adiciona latência, então este script não mede tempo. Também aceita `--sem-fill`. Saída: `4.1-overhead/results/rpc-*.csv`, com as chamadas por operação, por variante e método (`REPS=10` por padrão).
 
 ### Resultado (2026-12-16)
 
@@ -67,10 +80,13 @@ Diferença biblioteca − direto na transação (mediana de 5 rodadas, faixa ent
 
 Na leitura, a diferença é de +0,02 ms no viem e +0,14 ms no web3. As fases do core (`validate`, `nonce`, `normalize`) somam menos de 0,1 ms em qualquer operação; o resto da diferença vem do número de chamadas ao nó.
 
+Repetição em 2026-12-22 (arquivos com essa data): chamadas ao nó idênticas; na transação, viem +0,88 ms (+0,58 a +1,04) no Anvil e −0,60 ms (−0,73 a −0,50) sem `eth_fillTransaction`; web3 −1,33 ms (−1,69 a −1,17) e −2,66 ms (−3,25 a −2,32). Os tempos variam entre execuções, mas o sentido das diferenças se mantém.
+
 ## 4.2 Estudo de caso: StreamingChain-Backend
 
 ```powershell
-node 4.2-estudo-caso/run.ts <rótulo>
+npm run estudo-caso                      # as 4 versões, comparadas com o publicado
+node 4.2-estudo-caso/run.ts <rótulo>     # só o que estiver na pasta do StreamingChain
 ```
 
 O harness carrega o `ethController.ts` real do backend (CommonJS, via `tsx`), troca o banco SQLite e o monitor de status por stubs, sobe um Anvil na porta 7545 (a do Ganache no projeto) e executa as 7 funções da camada de integração num roteiro fixo: deploy de um vídeo, leituras, duas atualizações, inclusão e remoção de repasse, um repasse inválido que reverte e consulta de saldo. A saída vai para `4.2-estudo-caso/results/<rótulo>.json`.
@@ -142,6 +158,7 @@ Limites:
 ## 4.4 Migração por agente de IA × troca de adaptador
 
 ```powershell
+npm run migracao                                  # todas as versões, comparadas com o publicado
 node 4.4-migracao-ia/preparar.ts <pasta>          # entrada congelada (StreamingChain 48d1809)
 node 4.4-migracao-ia/avaliar.ts <pasta> <rótulo>  # typecheck + 17 casos no Anvil
 ```
@@ -211,7 +228,7 @@ Limitações: os agentes não puderam instalar nem executar; temperatura e parâ
 ## 4.5 Comparação com bibliotecas existentes
 
 ```powershell
-node 4.5-comparacao/run.ts
+npm run comparacao
 ```
 
 O mesmo roteiro (deploy em duas redes, leitura, transação com recibo, revert com motivo, leitura paralela nas duas redes e saída em JSON) escrito com web3 v1, ethers v6, viem, Drift (com o adaptador viem) e a biblioteca, em `4.5-comparacao/versoes/`. A lista de conceitos e as regras estão em [`4.5-comparacao/conceitos.md`](4.5-comparacao/conceitos.md), fixadas antes de escrever as versões. O script roda as cinco versões em Anvils novos, confere que devolvem o mesmo JSON e conta linhas de código (`cloc`) e conceitos (marcas `// [n]`). Saída: `4.5-comparacao/results/resultado.json`.

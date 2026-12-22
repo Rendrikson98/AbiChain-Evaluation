@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-22T17:31:29.752Z",
+  "node": "v22.23.5",
+  "os": "win32 10.0.26300",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "mode": "sem-fill",
+  "runs": 5,
+  "n": {
+    "read": 200,
+    "write": 100,
+    "deploy": 20
+  },
+  "warmup": 5,
+  "pollMs": 10,
+  "writesMined": 2100
+}

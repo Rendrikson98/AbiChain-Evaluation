@@ -1,6 +1,6 @@
 // Experimento 4.2 — executa a camada de integração do StreamingChain-Backend (ethController) contra o Anvil.
 // Roda o código do branch que estiver ativo em ../StreamingChain-repositório; o banco e o monitor de recursos
-// são substituídos por stubs que só registram o que recebem. Uso: node 4.2-estudo-caso/run.ts <rótulo>
+// são substituídos por stubs que só registram o que recebem. BACKEND=<pasta src/> usa outra cópia. Uso: node 4.2-estudo-caso/run.ts <rótulo>
 import Module, { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -10,7 +10,7 @@ import { ANVIL_KEYS, rpcCall, startAnvil } from '../lib/anvil.ts';
 import { privateKeyToAccount } from 'viem/accounts';
 
 const label = process.argv[2] ?? 'execucao';
-const BACKEND = fileURLToPath(new URL('../../StreamingChain-repositório/backend/src/', import.meta.url));
+const BACKEND = process.env.BACKEND ?? fileURLToPath(new URL('../../StreamingChain-repositório/backend/src/', import.meta.url));
 // O backend resolve web3 e @abichain/* a partir das dependências desta pasta (o backend não tem node_modules).
 process.env.NODE_PATH = fileURLToPath(new URL('../node_modules', import.meta.url));
 (Module as any)._initPaths();

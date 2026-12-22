@@ -9,8 +9,8 @@ import { startRpcCounter } from '../lib/rpc-counter.ts';
 import { abi, bytecode, makeVariants, OPS } from './variants.ts';
 
 const REPS = Number(process.env.REPS ?? 10);
-// NO_FILL=1: o proxy recusa eth_fillTransaction, como muitos nós públicos.
-const NO_FILL = process.env.NO_FILL === '1';
+// NO_FILL=1 ou --sem-fill: o proxy recusa eth_fillTransaction, como muitos nós públicos.
+const NO_FILL = process.env.NO_FILL === '1' || process.argv.includes('--sem-fill');
 
 const anvil = await startAnvil();
 const proxy = await startRpcCounter(anvil.rpc, { reject: NO_FILL ? ['eth_fillTransaction'] : [] });

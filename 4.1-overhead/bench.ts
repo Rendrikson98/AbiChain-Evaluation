@@ -1,7 +1,7 @@
 // Experimento 4.1 — overhead da camada.
 // Mesmas operações (leitura, transação, deploy) com a biblioteca e com viem e web3 v1 diretos,
 // sequenciais, no mesmo Anvil. Repete em RUNS rodadas, cada uma com um Anvil novo.
-// NO_FILL=1: todas as variantes passam por um proxy que recusa eth_fillTransaction, como muitos nós públicos.
+// NO_FILL=1 ou --sem-fill: todas as variantes passam por um proxy que recusa eth_fillTransaction, como muitos nós públicos.
 import assert from 'node:assert/strict';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { cpus, platform, release } from 'node:os';
@@ -15,7 +15,7 @@ import { abi, bytecode, makeVariants, OPS, POLL_MS, type Op } from './variants.t
 const N = { read: Number(process.env.READS ?? 200), write: Number(process.env.WRITES ?? 100), deploy: Number(process.env.DEPLOYS ?? 20) };
 const WARMUP = Number(process.env.WARMUP ?? 5);
 const RUNS = Number(process.env.RUNS ?? 5);
-const NO_FILL = process.env.NO_FILL === '1';
+const NO_FILL = process.env.NO_FILL === '1' || process.argv.includes('--sem-fill');
 const MODE = NO_FILL ? 'sem-fill' : 'anvil';
 const PHASES = ['validate', 'call', 'estimate', 'fee', 'nonce', 'submit', 'receipt', 'normalize'] as const;
 const quantile = (xs: number[], q: number) => {

@@ -1,5 +1,5 @@
---- C:/Users/RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/chain-web3.ts	2026-12-16 09:45:07.475566500 -0300
-+++ src/servers/chain.ts	2026-12-16 09:45:13.967126200 -0300
+--- a/backend/src/servers/chain.ts
++++ b/backend/src/servers/chain.ts
 @@ -1,5 +1,5 @@
  import { createChain, type Hex } from '@abichain/core';
 -import { web3Adapter } from '@abichain/adapter-web3';
@@ -19,8 +19,8 @@
 +    avalanche: { adapter: viemAdapter({ rpc: 'https://api.avax-test.network/ext/bc/C/rpc', privateKey }), gas },
    },
  });
---- C:/Users/RENDR_~1/AppData/Local/Temp/claude/s/435397790293/scratchpad/package-web3.json	2026-12-16 09:45:07.502841100 -0300
-+++ package.json	2026-12-16 09:45:13.932922400 -0300
+--- a/backend/package.json
++++ b/backend/package.json
 @@ -11,7 +11,7 @@
    "author": "",
    "license": "ISC",

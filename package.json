@@ -5,9 +5,13 @@
   "description": "Experimentos do artigo sobre a biblioteca; usa os pacotes locais, sem publicar.",
   "scripts": {
     "compile": "forge build",
-    "overhead": "node 4.1-overhead/bench.ts",
+    "overhead": "node 4.1-overhead/bench.ts && node 4.1-overhead/bench.ts --sem-fill",
+    "overhead:rpc": "node 4.1-overhead/rpc-count.ts && node 4.1-overhead/rpc-count.ts --sem-fill",
+    "estudo-caso": "node reproduzir.ts 4.2",
     "multirede": "node 4.3-multirede/run.ts",
-    "multirede:tabelas": "node 4.3-multirede/tabelas.ts"
+    "multirede:tabelas": "node 4.3-multirede/tabelas.ts",
+    "migracao": "node reproduzir.ts 4.4",
+    "comparacao": "node 4.5-comparacao/run.ts"
   },
   "dependencies": {
     "@abichain/adapter-viem": "file:../biblioteca-geração-contratos/packages/adapter-viem",
