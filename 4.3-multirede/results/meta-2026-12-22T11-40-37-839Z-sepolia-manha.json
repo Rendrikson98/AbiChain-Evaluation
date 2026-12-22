@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-22T11:40:37.858Z",
+  "network": "sepolia",
+  "chainId": 11155111,
+  "session": "manha",
+  "node": "v22.23.5",
+  "os": "win32 10.0.26300",
+  "cpu": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "n": {
+    "read": 50,
+    "write": 20,
+    "deploy": 3
+  },
+  "warmup": 2,
+  "pollMs": 500,
+  "timeoutMs": 180000,
+  "maxFeePerGasAtStart": "422816",
+  "deployGasEstimate": "687498",
+  "contract": "0x4d8d34b987f1033dccfb58b7b1d81db567f4272a",
+  "accounts": [
+    "0xC498CcE6Ca61DF1aceCe5259916F3A159f4a7b59",
+    "0x92c2ec46e16ba65fE27eb9707E4224AAd9E23905",
+    "0xfbda6c85BbCf3DBB06Af2a6ec7047fEa2F493f13",
+    "0xDe9Fcaf33FcaeA53681bEF0C7CF76D4d99AFE86e"
+  ],
+  "blocks": [
+    "12389336",
+    "12389451"
+  ],
+  "durationS": 1416,
+  "writesOk": 88,
+  "counter": "88",
+  "failures": 0
+}

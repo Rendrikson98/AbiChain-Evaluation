@@ -1,0 +1,13 @@
+network,session,variant,adapter,layer,op,i,totalMs,ok,gasUsed,costWei,block,error,validate,call,estimate,fee,nonce,submit,receipt,normalize
+sepolia,noite,biblioteca+web3,web3,biblioteca,deploy,0,12070.174,1,680927,1703638608009247,12386995,,0.117,0.000,164.106,175.984,0.018,171.397,11557.685,0.220
+sepolia,noite,web3,web3,direto,deploy,0,12023.010,1,680927,1703627606952635,12386996,,,,,,,,,
+sepolia,noite,biblioteca+viem,viem,biblioteca,deploy,0,23694.298,1,680927,1208431613922,12386998,,0.055,0.000,243.340,245.233,0.014,167.652,23037.464,0.312
+sepolia,noite,viem,viem,direto,deploy,0,12505.476,1,680927,1243267158315,12386999,,,,,,,,,
+sepolia,noite,web3,web3,direto,deploy,1,11821.033,1,680927,1703606203374244,12387000,,,,,,,,,
+sepolia,noite,biblioteca+viem,viem,biblioteca,deploy,1,12263.352,1,680927,1241323792657,12387001,,0.092,0.000,591.437,241.074,0.004,163.271,11266.954,0.307
+sepolia,noite,viem,viem,direto,deploy,1,37356.944,1,680927,1156537486325,12387003,,,,,,,,,
+sepolia,noite,biblioteca+web3,web3,biblioteca,deploy,1,10981.811,1,680927,1703546314482740,12387004,,0.132,0.000,173.457,393.830,0.013,167.750,10245.892,0.262
+sepolia,noite,biblioteca+viem,viem,biblioteca,deploy,2,11582.224,1,680927,1233418230187,12387005,,0.394,0.000,247.093,243.291,0.010,168.308,10922.702,0.147
+sepolia,noite,viem,viem,direto,deploy,2,12379.606,1,680927,1191742774079,12387006,,,,,,,,,
+sepolia,noite,biblioteca+web3,web3,biblioteca,deploy,2,11467.786,1,680927,1703472857439834,12387007,,0.153,0.000,170.226,278.687,0.013,172.449,10845.673,0.111
+sepolia,noite,web3,web3,direto,deploy,2,23946.054,1,680927,1703461569712955,12387008,,,,,,,,,

@@ -1,0 +1,13 @@
+network,session,variant,op,n,mediana_ms,p95_ms,min_ms,max_ms,custo_medio_wei
+sepolia,noite,biblioteca+viem,read,0,,,,,
+sepolia,noite,biblioteca+viem,write,0,,,,,
+sepolia,noite,biblioteca+viem,deploy,3,12263.352,22551.204,11582.224,23694.298,1227724545588
+sepolia,noite,viem,read,0,,,,,
+sepolia,noite,viem,write,0,,,,,
+sepolia,noite,viem,deploy,3,12505.476,34871.797,12379.606,37356.944,1197182472906
+sepolia,noite,biblioteca+web3,read,0,,,,,
+sepolia,noite,biblioteca+web3,write,0,,,,,
+sepolia,noite,biblioteca+web3,deploy,3,11467.786,12009.936,10981.811,12070.174,1703552593310607
+sepolia,noite,web3,read,0,,,,,
+sepolia,noite,web3,write,0,,,,,
+sepolia,noite,web3,deploy,3,12023.010,22753.750,11821.033,23946.054,1703565126679944

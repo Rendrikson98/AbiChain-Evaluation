@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createChain, type Hex, type TelemetryEvent } from '@abichain/core';
 import { viemAdapter } from '@abichain/adapter-viem';
 import { web3Adapter } from '@abichain/adapter-web3';
-import { createPublicClient, createWalletClient, http } from 'viem';
+import { createPublicClient, createWalletClient, http, type Chain } from 'viem';
 import { privateKeyToAccount } from 'viem/accounts';
 import { foundry } from 'viem/chains';
 import Web3 from 'web3';
@@ -26,11 +26,19 @@ export interface Variant {
   last?: () => TelemetryEvent | undefined;
 }
 
-function libVariant(adapterName: 'viem' | 'web3', rpc: string, key: Hex, address: Hex): Variant {
+/** Rede e espera do recibo; o padrão é o do 4.1 (Anvil local, consulta a cada 10 ms). */
+export interface VariantOptions {
+  keys?: Hex[];
+  chain?: Chain;
+  pollMs?: number;
+  timeoutMs?: number;
+}
+
+function libVariant(adapterName: 'viem' | 'web3', rpc: string, key: Hex, address: Hex, o: Required<VariantOptions>): Variant {
   let last: TelemetryEvent | undefined;
   const factory = adapterName === 'viem' ? viemAdapter : web3Adapter;
   const chain = createChain({
-    networks: { local: { adapter: factory({ rpc, privateKey: key }), receiptPollingMs: POLL_MS } },
+    networks: { local: { adapter: factory({ rpc, privateKey: key }), receiptPollingMs: o.pollMs, timeoutMs: o.timeoutMs } },
     onTelemetry: (e) => { last = e; },
   });
   const c = chain.contract(abi, { local: address }).on('local') as any;
@@ -44,11 +52,11 @@ function libVariant(adapterName: 'viem' | 'web3', rpc: string, key: Hex, address
   };
 }
 
-function viemVariant(rpc: string, key: Hex, address: Hex): Variant {
+function viemVariant(rpc: string, key: Hex, address: Hex, o: Required<VariantOptions>): Variant {
   const account = privateKeyToAccount(key);
-  const pub = createPublicClient({ chain: foundry, transport: http(rpc) });
-  const wallet = createWalletClient({ account, chain: foundry, transport: http(rpc) });
-  const wait = (hash: Hex) => pub.waitForTransactionReceipt({ hash, pollingInterval: POLL_MS });
+  const pub = createPublicClient({ chain: o.chain, transport: http(rpc) });
+  const wallet = createWalletClient({ account, chain: o.chain, transport: http(rpc) });
+  const wait = (hash: Hex) => pub.waitForTransactionReceipt({ hash, pollingInterval: o.pollMs, timeout: o.timeoutMs });
   return {
     name: 'viem', adapter: 'viem', layer: 'direto',
     run: {
@@ -59,13 +67,19 @@ function viemVariant(rpc: string, key: Hex, address: Hex): Variant {
   };
 }
 
-function web3Variant(rpc: string, key: Hex, address: Hex): Variant {
+function web3Variant(rpc: string, key: Hex, address: Hex, o: Required<VariantOptions>): Variant {
   const web3 = new Web3(rpc);
-  web3.eth.transactionPollingInterval = POLL_MS;
+  web3.eth.transactionPollingInterval = o.pollMs;
+  web3.eth.transactionPollingTimeout = o.timeoutMs / 1000;
   const { address: from } = web3.eth.accounts.wallet.add(key);
   const c = new web3.eth.Contract(abi, address);
   // web3 v1 não estima o gas sozinho ao assinar localmente: o uso típico estima e envia.
-  const send = async (m: any) => m.send({ from, gas: await m.estimateGas({ from }) });
+  // No deploy, send() resolve com o contrato; o evento entrega o recibo, de onde o 4.3 tira o custo.
+  const send = async (m: any) => {
+    let receipt: unknown;
+    await m.send({ from, gas: await m.estimateGas({ from }) }).once('receipt', (r: unknown) => { receipt = r; });
+    return receipt;
+  };
   return {
     name: 'web3', adapter: 'web3', layer: 'direto',
     run: {
@@ -77,11 +91,12 @@ function web3Variant(rpc: string, key: Hex, address: Hex): Variant {
 }
 
 /** Uma conta por variante: o nonce em memória da biblioteca não pode concorrer com outro remetente. */
-export function makeVariants(rpcFor: (name: string) => string, address: Hex): Variant[] {
+export function makeVariants(rpcFor: (name: string) => string, address: Hex, opts: VariantOptions = {}): Variant[] {
+  const o: Required<VariantOptions> = { keys: ANVIL_KEYS.slice(0, 4), chain: foundry, pollMs: POLL_MS, timeoutMs: 120_000, ...opts };
   return [
-    libVariant('viem', rpcFor('biblioteca+viem'), ANVIL_KEYS[0], address),
-    viemVariant(rpcFor('viem'), ANVIL_KEYS[1], address),
-    libVariant('web3', rpcFor('biblioteca+web3'), ANVIL_KEYS[2], address),
-    web3Variant(rpcFor('web3'), ANVIL_KEYS[3], address),
+    libVariant('viem', rpcFor('biblioteca+viem'), o.keys[0], address, o),
+    viemVariant(rpcFor('viem'), o.keys[1], address, o),
+    libVariant('web3', rpcFor('biblioteca+web3'), o.keys[2], address, o),
+    web3Variant(rpcFor('web3'), o.keys[3], address, o),
   ];
 }

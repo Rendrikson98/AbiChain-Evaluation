@@ -1,0 +1,13 @@
+network,session,variant,op,n,mediana_ms,p95_ms,min_ms,max_ms,custo_medio_wei
+anvil,noite,biblioteca+viem,read,50,0.937,1.323,0.637,2.578,
+anvil,noite,biblioteca+viem,write,20,5.780,6.782,4.474,7.512,69879088051208
+anvil,noite,biblioteca+viem,deploy,3,5.389,6.270,5.234,6.368,1702318476449318
+anvil,noite,viem,read,50,0.917,1.223,0.626,1.256,
+anvil,noite,viem,write,20,4.335,6.529,3.466,6.746,28388905506375
+anvil,noite,viem,deploy,3,3.980,4.330,3.668,4.368,680927860237776
+anvil,noite,biblioteca+web3,read,50,1.081,1.587,0.770,2.102,
+anvil,noite,biblioteca+web3,write,20,4.844,519.917,3.636,522.009,69914569395166
+anvil,noite,biblioteca+web3,deploy,3,4.733,5.224,4.546,5.279,1702318490521809
+anvil,noite,web3,read,50,0.857,1.527,0.641,1.839,
+anvil,noite,web3,write,20,6.605,12.454,5.249,15.978,69921052347831
+anvil,noite,web3,deploy,3,8.663,8.674,6.668,8.675,1702318512765424
