@@ -100,6 +100,45 @@ O `status-monitor.ts` inclui código de monitoramento que não muda; a conta usa
 
 A adoção expôs uma limitação da biblioteca: os pacotes só declaravam `import` em `exports`, e o backend CommonJS não conseguia carregá-los. Corrigido na change `support-commonjs-consumers` da biblioteca (condição `default`, Node ≥ 22.12).
 
+## 4.3 Rede pública: custo e latência
+
+Mesmas quatro variantes do 4.1 na **Sepolia**, com um **Anvil** como referência sem latência de rede (mesmo chainId, para usar as mesmas regras de gas). O plano previa também Arbitrum Sepolia e Polygon Amoy; o escopo foi reduzido à Sepolia, então os dados não permitem comparar L1, L2 e sidechain.
+
+- Por sessão e variante: 50 leituras, 20 transações e 3 deploys, mais 2 de aquecimento por operação, em ordem rotativa. Três sessões, em horários diferentes (manhã, tarde e noite).
+- Recibo consultado a cada 500 ms em todas as variantes, o que limita a resolução do tempo de confirmação.
+- Uma conta por variante. A principal vem do `.env`; as outras três são derivadas dela, recebem saldo antes da medição e são reaproveitadas nas sessões seguintes.
+- Falhas ficam registradas no CSV e fora das medianas.
+
+Crie um `.env` nesta pasta (ignorado pelo git) com `AVAL_PRIVATE_KEY` (carteira só de teste) e `RPC_SEPOLIA`. Depois:
+
+```bash
+npm run multirede                  # Sepolia; o horário define o rótulo da sessão
+NETWORK=anvil npm run multirede    # referência local
+npm run multirede:tabelas          # gera 4.3-multirede/tabelas.md dos dados brutos, sem rede
+```
+
+### Resultado (2026-12-21 e 22)
+
+Tabelas completas em [`4.3-multirede/tabelas.md`](4.3-multirede/tabelas.md). Mediana das três sessões na Sepolia:
+
+| Variante | Leitura (150) | Transação (60) | Deploy (9) | Custo por transação (gwei) |
+|---|---|---|---|---|
+| biblioteca+viem | 164 ms | 12,3 s | 12,2 s | 7,9 a 25,0 |
+| viem | 163 ms | 12,5 s | 12,4 s | 7,9 a 24,7 |
+| biblioteca+web3 | 166 ms | 11,7 s | 11,5 s | 69.050 a 69.068 |
+| web3 | 162 ms | 11,9 s | 12,0 s | 69.051 a 69.068 |
+
+- **Latência:** na rede pública, a espera do bloco (cerca de 11 a 12 s) domina. A biblioteca não aparece como mais lenta em transações nem deploys, e o processamento próprio (validar, nonce e normalizar) soma menos de 1 ms.
+- **Gas:** idêntico nas quatro variantes (27.617 por transação, 680.927 por deploy).
+- **Custo:** o web3 v1 usa gorjeta fixa de 2,5 gwei, com ou sem a biblioteca, enquanto o viem segue o preço da rede. Com a Sepolia quase de graça, a razão foi de milhares de vezes e mudou com a hora; ela não deve ser generalizada para outras redes. A biblioteca mantém a taxa padrão de cada adaptador, então **trocar de adaptador pode mudar o custo**.
+- **Espera de mais um bloco:** 17 de 120 transações com viem passaram de 18 s, contra 7 de 120 com web3. A gorjeta maior é uma explicação possível, não testada.
+
+Limites:
+
+- Uma sessão por período, em dois dias seguidos, uma máquina, um provedor de RPC e uma rede de testes.
+- Só 3 deploys por variante e sessão: servem de indicação, e o p95 deles é quase o máximo.
+- Na primeira execução da noite, 7 deploys com web3 falharam por falta de saldo, porque o script reservava pouco para a gorjeta de 2,5 gwei. A reserva foi corrigida e os deploys das quatro variantes foram refeitos cerca de meia hora depois; as tabelas usam só a repetição. Os dados da primeira execução estão em `results/`.
+
 ## 4.4 Migração por agente de IA × troca de adaptador
 
 ```powershell
@@ -175,15 +214,27 @@ Limitações: os agentes não puderam instalar nem executar; temperatura e parâ
 node 4.5-comparacao/run.ts
 ```
 
-O mesmo roteiro (deploy em duas redes, leitura, transação com recibo, revert com motivo, leitura paralela nas duas redes e saída em JSON) escrito com web3 v1, ethers v6, viem e a biblioteca, em `4.5-comparacao/versoes/`. A lista de conceitos e as regras estão em [`4.5-comparacao/conceitos.md`](4.5-comparacao/conceitos.md), fixadas antes de escrever as versões. O script roda as quatro versões em Anvils novos, confere que devolvem o mesmo JSON e conta linhas de código (`cloc`) e conceitos (marcas `// [n]`). Saída: `4.5-comparacao/results/resultado.json`.
+O mesmo roteiro (deploy em duas redes, leitura, transação com recibo, revert com motivo, leitura paralela nas duas redes e saída em JSON) escrito com web3 v1, ethers v6, viem, Drift (com o adaptador viem) e a biblioteca, em `4.5-comparacao/versoes/`. A lista de conceitos e as regras estão em [`4.5-comparacao/conceitos.md`](4.5-comparacao/conceitos.md), fixadas antes de escrever as versões. O script roda as cinco versões em Anvils novos, confere que devolvem o mesmo JSON e conta linhas de código (`cloc`) e conceitos (marcas `// [n]`). Saída: `4.5-comparacao/results/resultado.json`.
 
-### Resultado (2026-12-16)
+### Resultado (2026-12-16; Drift em 2026-12-21)
 
 | Versão | Linhas de código | Conceitos | Quais |
 |---|---|---|---|
 | web3 v1 | 25 | 11 | 1 2 4 5 6 9 10 11 12 13 14 |
 | ethers v6 | 24 | 10 | 1 2 4 5 9 10 11 12 13 14 |
 | viem | 33 | 11 | 1 2 3 4 5 9 10 11 12 13 14 |
+| Drift 1.0.2 | 33 | 11 | 1 2 3 4 5 9 10 11 12 13 14 |
 | biblioteca | 23 | 9 | 1 2 4 5 10 11 12 13 14 |
 
 Neste roteiro a diferença é pequena: a biblioteca tira a espera do recibo (9) e o limite de gas (6) do código, mas ethers já esconde o gas e fica a uma linha. As versões foram escritas pela mesma pessoa que escreveu a biblioteca, o que é um viés a declarar no artigo. A extração do motivo do revert é o ponto mais frágil nas versões diretas: web3 depende do texto da mensagem do nó (`execution reverted: …`) e viem exige percorrer a cadeia de erros.
+
+A Drift foi acrescentada depois das outras, com a mesma lista de conceitos. Neste roteiro ela não reduz linhas nem conceitos frente ao viem, porque a aplicação ainda cria os clientes do viem e espera o recibo. Dois comportamentos observados ao executar:
+
+- **Leitura em cache:** depois da transação, `read` devolve o valor antigo até a aplicação invalidar o cache. A invalidação é um conceito próprio da Drift, fora da lista fixa, e não foi contada (o que a favorece).
+- **Erro sem normalização:** o motivo do revert chega no formato da biblioteca cliente (com o adaptador viem, é preciso percorrer a cadeia com classes do viem; com o ethers, está em `reason`). Trocar o adaptador exige mudar esse trecho da aplicação.
+
+O roteiro não mede o que a Drift tem de melhor, como evitar leituras repetidas, eventos e carteira de navegador.
+
+### Trabalhos relacionados
+
+Levantamento em [`4.5-comparacao/trabalhos-relacionados.md`](4.5-comparacao/trabalhos-relacionados.md). Nem a API REST gerada da ABI (abi2api, web3j-openapi, FireFly) nem a troca de biblioteca por adaptadores (Drift) são inéditas; na literatura, o mais próximo é o SCIP.

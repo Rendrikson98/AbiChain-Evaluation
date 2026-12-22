@@ -1,12 +1,12 @@
-// Experimento 4.5 — o mesmo roteiro em web3 v1, ethers v6, viem e a biblioteca.
-// Confere que as quatro versões devolvem o mesmo JSON e conta linhas (cloc) e conceitos (marcas // [n]).
+// Experimento 4.5 — o mesmo roteiro em web3 v1, ethers v6, viem, Drift e a biblioteca.
+// Confere que as cinco versões devolvem o mesmo JSON e conta linhas (cloc) e conceitos (marcas // [n]).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ANVIL_KEYS, startAnvil } from '../lib/anvil.ts';
 
-const VERSOES = ['web3', 'ethers', 'viem', 'abichain'] as const;
+const VERSOES = ['web3', 'ethers', 'viem', 'drift', 'abichain'] as const;
 const art = JSON.parse(readFileSync(new URL('../out/Roteiro.sol/Roteiro.json', import.meta.url), 'utf8'));
 const arquivo = (v: string) => fileURLToPath(new URL(`./versoes/${v}.ts`, import.meta.url));
 
@@ -20,7 +20,7 @@ for (const v of VERSOES) {
     await Promise.all([a.stop(), b.stop()]);
   }
 }
-// Checagem: as quatro versões fazem a mesma coisa.
+// Checagem: as cinco versões fazem a mesma coisa.
 for (const v of VERSOES) assert.deepEqual(saidas[v], saidas.web3, `${v} diverge de web3`);
 
 // Caminhos relativos: o cloc no Windows altera nomes com acento em caminhos absolutos.

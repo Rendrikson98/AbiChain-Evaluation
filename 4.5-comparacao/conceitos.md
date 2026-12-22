@@ -1,6 +1,6 @@
 # Conceitos do roteiro 4.5
 
-Lista fixada antes de escrever as quatro versões. Um conceito conta para uma versão quando o código dela precisa referenciá-lo explicitamente (uma chamada, um parâmetro, um valor ou uma conversão). Cada ocorrência é marcada no código com um comentário `// [n]`; o `run.ts` conta os números distintos de cada arquivo. Comentários não entram na contagem de linhas do `cloc`.
+Lista fixada antes de escrever as quatro primeiras versões; a da Drift foi acrescentada depois, sem mudar a lista. Um conceito conta para uma versão quando o código dela precisa referenciá-lo explicitamente (uma chamada, um parâmetro, um valor ou uma conversão). Cada ocorrência é marcada no código com um comentário `// [n]`; o `run.ts` conta os números distintos de cada arquivo. Comentários não entram na contagem de linhas do `cloc`.
 
 | # | Conceito |
 |---|---|
@@ -23,7 +23,7 @@ Lista fixada antes de escrever as quatro versões. Um conceito conta para uma ve
 
 - Cada versão é um único arquivo em `versoes/`, com a mesma função `roteiro(rpcA, rpcB, privateKey, abi, bytecode)` e sem código compartilhado.
 - Código idiomático da documentação de cada biblioteca, sem utilitários próprios além do necessário para o roteiro.
-- As quatro versões devem devolver exatamente o mesmo JSON; o `run.ts` confere.
+- As cinco versões devem devolver exatamente o mesmo JSON; o `run.ts` confere.
 
 ## Roteiro
 
