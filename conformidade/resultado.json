@@ -1,0 +1,595 @@
+{
+  "data": "2026-12-24T13:03:58+00:00",
+  "versao": "1.0.0",
+  "commit": "af5487f06699ad0243c01371b1564233ab781e2b",
+  "casos": [
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getUint",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getSmallUint",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getInt",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getSmallInt",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getAddress",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getBool",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getString",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes32",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes4",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getEnum",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getUintArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getFixedArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getEmptyArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getNamedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getUnnamedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getMixedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getItem",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "getItems",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "noOutput",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "owner",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "counter",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "initialValue",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "contractBalance",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "lastAddress",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "echo com todos os escalares",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "tuple de entrada como objeto e como array",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "leituras normalizadas",
+      "caso": "bytes de entrada maiúsculo volta minúsculo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "recibo normalizado",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "sobrecargas: quantidade, ambiguidade e assinatura completa",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "payable transfere value",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "preço legado fixo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "preço EIP-1559 fixo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "dez transações concorrentes",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "teto de custo recusa sem enviar",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "transações",
+      "caso": "deploy devolve endereço e recibo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "telemetria",
+      "caso": "leitura",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "telemetria",
+      "caso": "transação: fases, margem e custo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "telemetria",
+      "caso": "revert na estimativa",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "chamadas ao nó",
+      "caso": "transação e deploy com um envio e chainId consultado uma vez",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "revert com mensagem (estimativa)",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "revert sem mensagem",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "revert minerado (gas explícito) recupera o motivo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "limite de gas esgotado (minerada) vira out-of-gas",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "revert em leitura",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "saldo insuficiente",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "transação sem chave privada",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "RPC inacessível",
+      "status": "passed"
+    },
+    {
+      "adaptador": "viem",
+      "grupo": "erros normalizados",
+      "caso": "timeout de confirmação sem consultas posteriores",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getUint",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getSmallUint",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getInt",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getSmallInt",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getAddress",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getBool",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getString",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes32",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getBytes4",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getEnum",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getUintArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getFixedArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getEmptyArray",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getNamedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getUnnamedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getMixedOutputs",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getItem",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "getItems",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "noOutput",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "owner",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "counter",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "initialValue",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "contractBalance",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "lastAddress",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "echo com todos os escalares",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "tuple de entrada como objeto e como array",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "leituras normalizadas",
+      "caso": "bytes de entrada maiúsculo volta minúsculo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "recibo normalizado",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "sobrecargas: quantidade, ambiguidade e assinatura completa",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "payable transfere value",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "preço legado fixo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "preço EIP-1559 fixo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "dez transações concorrentes",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "teto de custo recusa sem enviar",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "transações",
+      "caso": "deploy devolve endereço e recibo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "telemetria",
+      "caso": "leitura",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "telemetria",
+      "caso": "transação: fases, margem e custo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "telemetria",
+      "caso": "revert na estimativa",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "chamadas ao nó",
+      "caso": "transação e deploy com um envio e chainId consultado uma vez",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "revert com mensagem (estimativa)",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "revert sem mensagem",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "revert minerado (gas explícito) recupera o motivo",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "limite de gas esgotado (minerada) vira out-of-gas",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "revert em leitura",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "saldo insuficiente",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "transação sem chave privada",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "RPC inacessível",
+      "status": "passed"
+    },
+    {
+      "adaptador": "web3",
+      "grupo": "erros normalizados",
+      "caso": "timeout de confirmação sem consultas posteriores",
+      "status": "passed"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "name": "abichain-avaliacao",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Experimentos do artigo sobre a biblioteca; usa os pacotes locais, sem publicar.",
   "scripts": {
@@ -11,7 +12,8 @@
     "multirede": "node 4.3-multirede/run.ts",
     "multirede:tabelas": "node 4.3-multirede/tabelas.ts",
     "migracao": "node reproduzir.ts 4.4",
-    "comparacao": "node 4.5-comparacao/run.ts"
+    "comparacao": "node 4.5-comparacao/run.ts",
+    "conferir": "node conferir.ts"
   },
   "dependencies": {
     "@abichain/adapter-viem": "file:../biblioteca-geração-contratos/packages/adapter-viem",
